@@ -10,7 +10,17 @@ export interface InventoryItemResponse {
   availableQuantity: number;
 }
 
+export interface InventoryItemDetailResponse extends InventoryItemResponse {
+  description: string;
+  approvedAt: string;
+  creatorLoginId: string;
+}
+
 export interface InventoryItemsProps {
   sort?: InventorySort;
   keyword?: string;
+}
+
+export interface InventoryItemProps {
+  itemId: string;
 }

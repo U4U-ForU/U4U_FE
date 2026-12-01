@@ -2,6 +2,10 @@ import styled from "@emotion/styled";
 import Item from "@/src/entities/item/ui/Item";
 import type { ItemFilter } from "@/src/entities/item/model/types";
 import type { InventoryItemResponse } from "../api/type";
+import {
+  getInventoryItemErrorMessage,
+  useInventoryItem,
+} from "../model/useInventoryItem";
 import { useItemImage } from "@/src/shared/lib/useItemImage";
 import { useState } from "react";
 import Modal from "@/src/shared/ui/modal/ModalParent";
@@ -63,9 +67,18 @@ interface SelectedItemModalProps {
 
 function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
   const router = useRouter();
+  const { data: detail, isPending, error } = useInventoryItem(item.itemId);
   const image = useItemImage(item.imageUrl);
 
   const isReserved = filter === "예약" || item.availableQuantity === 0;
+
+  let description = detail?.description ?? "";
+
+  if (isPending) {
+    description = "불러오는 중입니다";
+  } else if (error) {
+    description = getInventoryItemErrorMessage(error);
+  }
 
   const goToTrade = () => {
     if (isReserved) {
@@ -83,11 +96,12 @@ function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
       onClose={onClose}
       ButtonText={isReserved ? "거래 보러가기" : "거래하러 가기"}
       onButtonClick={goToTrade}
+      maker={detail?.creatorLoginId}
       img={image.src}
       onImageError={image.onError}
       itemName={item.name}
       itemCount={getItemCount(item, filter)}
-      itemDescription=""
+      itemDescription={description}
     />
   );
 }

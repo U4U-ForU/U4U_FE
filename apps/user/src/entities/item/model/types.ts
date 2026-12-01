@@ -16,6 +16,7 @@ export interface InventoryItem {
 export interface ItemModalProps {
   maker?: string;
   img: string;
+  onImageError?: () => void;
   ButtonText: string;
   itemName: string;
   itemCount?: number;

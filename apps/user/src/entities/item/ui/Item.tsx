@@ -1,23 +1,33 @@
 import Image from "next/image";
 import styled from "@emotion/styled";
 import ItemCountBadge from "./ItemCountBadge";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 
 interface ItemProps {
   itemName: string;
   itemCount?: number;
+  imageUrl?: string;
   onClick: () => void;
 }
 
-export default function Item({ itemName, itemCount, onClick }: ItemProps) {
+export default function Item({
+  itemName,
+  itemCount,
+  imageUrl,
+  onClick,
+}: ItemProps) {
+  const image = useItemImage(imageUrl);
+
   return (
     <Wrapper type="button" onClick={onClick}>
       <TopWrapper>
         {itemCount ? <OverlapBadge count={itemCount} /> : ""}
         <Image
-          src={"/tempImg/tempItemImg.png"}
+          src={image.src}
           width={58}
           height={58}
-          alt="아이템 이미지"
+          alt=""
+          onError={image.onError}
         />
       </TopWrapper>
       <ItemName>{itemName}</ItemName>

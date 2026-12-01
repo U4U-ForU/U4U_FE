@@ -11,6 +11,7 @@ export default function ItemModal({
   maker,
   onClose,
   img,
+  onImageError,
   itemName,
   itemCount,
   itemDescription,
@@ -35,7 +36,13 @@ export default function ItemModal({
       )}
       <ImageArea>
         {itemCount ? <OverlapBadge count={itemCount} /> : null}
-        <Image src={img} width={235} height={235} alt="아이템 이미지" />
+        <Image
+          src={img}
+          width={235}
+          height={235}
+          alt="아이템 이미지"
+          onError={onImageError}
+        />
       </ImageArea>
       <ItemName>{itemName}</ItemName>
       <ItemDes $isExpanded={!maker}>{itemDescription}</ItemDes>

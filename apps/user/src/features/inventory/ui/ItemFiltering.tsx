@@ -1,11 +1,9 @@
 import { useState } from "react";
 import FilterBoxList from "./FilterBoxList";
 import EmptyList from "@/src/shared/ui/EmptyList";
-import ItemList from "@/src/entities/item/ui/ItemList";
-import type {
-  InventoryItem,
-  ItemFilter,
-} from "@/src/entities/item/model/types";
+import ItemList from "./ItemList";
+import type { ItemFilter } from "@/src/entities/item/model/types";
+import type { InventoryItemResponse } from "../api/type";
 
 const EMPTY_MESSAGE: Record<ItemFilter, string> = {
   전체: "보유/예약 중인 아이템이 없습니다.",
@@ -14,7 +12,7 @@ const EMPTY_MESSAGE: Record<ItemFilter, string> = {
 };
 
 interface ItemFilteringProps {
-  items: InventoryItem[];
+  items: InventoryItemResponse[];
   initialFilter?: ItemFilter;
 }
 
@@ -24,8 +22,11 @@ export default function ItemFiltering({
 }: ItemFilteringProps) {
   const [filter, setFilter] = useState<ItemFilter>(initialFilter);
 
-  const filteredItems =
-    filter === "전체" ? items : items.filter((item) => item.status === filter);
+  const filteredItems = items.filter((item) => {
+    if (filter === "보유") return item.availableQuantity > 0;
+    if (filter === "예약") return item.reservedQuantity > 0;
+    return true;
+  });
 
   return (
     <>

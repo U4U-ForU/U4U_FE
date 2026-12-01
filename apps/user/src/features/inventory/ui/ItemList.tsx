@@ -24,8 +24,12 @@ const getItemCount = (item: InventoryItemResponse, filter: ItemFilter) => {
 };
 
 export default function ItemList({ items, filter }: ItemListProps) {
-  const [selectedItem, setSelectedItem] =
-    useState<InventoryItemResponse | null>(null);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const selectedItem = items.find((item) => item.itemId === selectedItemId);
+
+  if (selectedItemId !== null && !selectedItem) {
+    setSelectedItemId(null);
+  }
 
   return (
     <>
@@ -37,21 +41,21 @@ export default function ItemList({ items, filter }: ItemListProps) {
               itemName={item.name}
               itemCount={getItemCount(item, filter)}
               imageUrl={item.imageUrl}
-              onClick={() => setSelectedItem(item)}
+              onClick={() => setSelectedItemId(item.itemId)}
             />
           ))}
         </ListBox>
       </Scroller>
 
       <Modal
-        isOpen={selectedItem !== null}
-        onClose={() => setSelectedItem(null)}
+        isOpen={Boolean(selectedItem)}
+        onClose={() => setSelectedItemId(null)}
       >
         {selectedItem && (
           <SelectedItemModal
             item={selectedItem}
             filter={filter}
-            onClose={() => setSelectedItem(null)}
+            onClose={() => setSelectedItemId(null)}
           />
         )}
       </Modal>

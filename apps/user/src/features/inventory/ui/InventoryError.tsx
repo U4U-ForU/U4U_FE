@@ -4,15 +4,17 @@ interface InventoryErrorProps {
   message: string;
   isRetrying: boolean;
   onRetry: () => void;
+  inline?: boolean;
 }
 
 export default function InventoryError({
   message,
   isRetrying,
   onRetry,
+  inline = false,
 }: InventoryErrorProps) {
   return (
-    <Wrapper role="alert">
+    <Wrapper role="alert" $inline={inline}>
       <Message>{message}</Message>
       <RetryButton type="button" onClick={onRetry} disabled={isRetrying}>
         {isRetrying ? "다시 불러오는 중" : "다시 시도"}
@@ -21,15 +23,23 @@ export default function InventoryError({
   );
 }
 
-const Wrapper = styled.div`
-  position: fixed;
-  inset: 0;
+const Wrapper = styled.div<{ $inline: boolean }>`
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  pointer-events: none;
+  ${({ $inline }) =>
+    $inline
+      ? `
+    gap: 4px;
+    padding: 8px 0;
+  `
+      : `
+    position: fixed;
+    inset: 0;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  `}
 `;
 
 const Message = styled.p`

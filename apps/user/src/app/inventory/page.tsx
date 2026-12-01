@@ -28,29 +28,24 @@ function InventoryPage() {
   const searchParams = useSearchParams();
   const filter = searchParams.get("filter");
   const initialFilter = ITEM_FILTERS.find((item) => item === filter);
-  const {
-    data: items = [],
-    isPending,
-    isFetching,
-    error,
-    refetch,
-  } = useInventory();
+  const { data: items, isPending, isFetching, error, refetch } =
+    useInventory();
+  const errorView = error && (
+    <InventoryError
+      message={getInventoryErrorMessage(error)}
+      isRetrying={isFetching}
+      onRetry={() => refetch()}
+      inline={Boolean(items)}
+    />
+  );
 
   return (
     <Page>
       <Global styles={inventoryBackground} />
       <Header title="인벤토리" onBackPress={goBack} />
-      {isPending && !error && <EmptyList text="로딩 중입니다" />}
-      {error && (
-        <InventoryError
-          message={getInventoryErrorMessage(error)}
-          isRetrying={isFetching}
-          onRetry={() => refetch()}
-        />
-      )}
-      {!isPending && !error && (
-        <ItemFiltering items={items} initialFilter={initialFilter} />
-      )}
+      {isPending && <EmptyList text="로딩 중입니다" />}
+      {errorView}
+      {items && <ItemFiltering items={items} initialFilter={initialFilter} />}
     </Page>
   );
 }

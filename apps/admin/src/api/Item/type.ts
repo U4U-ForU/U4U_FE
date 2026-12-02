@@ -11,6 +11,10 @@ export interface ItemResponse {
   approvedAt: string;
 }
 
+export interface ItemDetailResponse extends ItemResponse {
+  description: string;
+}
+
 export interface GetItemsParams {
   status?: ItemStatus;
   sort?: ItemSort;

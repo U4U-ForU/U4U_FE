@@ -3,13 +3,13 @@
 import styled from "@emotion/styled";
 import SearchBar from "@/src/components/shared/SearchBar";
 import ItemList from "@/src/components/items/ItemList";
+import ItemModal from "@/src/components/items/ItemModal";
 import { useState } from "react";
 import useGetItems, {
   getItemsErrorMessage,
 } from "@/src/hooks/item/useGetItems";
 import { useDebouncedValue } from "@/src/shared/lib/useDebouncedValue";
 import DropDown from "@/src/components/shared/DropDown";
-import ApprovedModal from "@/src/components/submit/modal/ApprovedModal";
 import type { ItemSort } from "@/src/api/Item/type";
 import { ITEM_SORT_LABEL, ITEM_SORTS } from "@/src/components/items/itemSort";
 import FilterBoxList from "@/src/components/items/FilterBoxList";
@@ -91,8 +91,8 @@ export default function ItemsPage() {
       />
 
       {selectedItem && (
-        <ApprovedModal
-          name={selectedItem.name}
+        <ItemModal
+          item={selectedItem}
           onClose={() => setSelectedItemId(null)}
         />
       )}

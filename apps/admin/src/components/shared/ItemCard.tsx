@@ -1,9 +1,11 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import type { ButtonHTMLAttributes } from "react";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
 
 interface ItemCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   name: string;
+  imageUrl?: string;
   imageSize: number;
   width: number;
   height: number;
@@ -11,6 +13,7 @@ interface ItemCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export default function ItemCard({
   name,
+  imageUrl,
   imageSize,
   width,
   height,
@@ -19,7 +22,7 @@ export default function ItemCard({
   return (
     <Wrapper type="button" $width={width} $height={height} {...buttonProps}>
       <Image
-        src={"/tempImg/itemImg/itemImg.svg"}
+        src={itemImageSrc(imageUrl)}
         width={imageSize}
         height={imageSize}
         alt="아이템 이미지"

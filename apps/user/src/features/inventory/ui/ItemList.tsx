@@ -80,7 +80,7 @@ function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
 
   if (isPending) {
     description = "불러오는 중입니다";
-  } else if (error) {
+  } else if (error && !detail) {
     description = getInventoryItemErrorMessage(error);
   }
 

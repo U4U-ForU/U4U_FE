@@ -12,6 +12,7 @@ import SelectBox from "../shared/SelectBox";
 import InfoText from "./modalItem/InfoText";
 import ItemDetailModal from "./ItemDetailModal";
 import ItemTitle from "./modalItem/ItemTitle";
+import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal from "./CheckModal";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ interface RecombModalProps {
   status?: Status;
   item?: SubmitItem;
   detail?: SubmitItemDetailApiResponse;
+  detailMessage?: string;
   onClose: () => void;
 }
 
@@ -32,6 +34,7 @@ export default function RecombModal({
   status,
   item,
   detail,
+  detailMessage,
   onClose,
 }: RecombModalProps) {
   const titleId = useId();
@@ -55,7 +58,7 @@ export default function RecombModal({
         isDeleteCheckOpen && (
           <CheckModal
             type="삭제"
-            target={status ? "아이템" : "조합법"}
+            target="조합법"
             onCancel={() => setIsDeleteCheckOpen(false)}
             onConfirm={() => {
               setIsDeleteCheckOpen(false);
@@ -69,6 +72,11 @@ export default function RecombModal({
         <ItemTitle id={titleId}>
           {detail?.name ?? name ?? recipe?.result.name}
         </ItemTitle>
+        {status && (
+          <ItemDescription>
+            {detail?.description ?? detailMessage}
+          </ItemDescription>
+        )}
         {recipe && (
           <ImageWrapper>
             {recipe.ingredients.map((ingredient, idx) => (
@@ -80,18 +88,20 @@ export default function RecombModal({
         {submitter && <InfoText date={submittedAt} userName={submitter} />}
       </Top>
 
-      <SelectBoxWrapper>
-        {recipe && (
+      {!status && (
+        <SelectBoxWrapper>
+          {recipe && (
+            <SelectBox
+              modalType="수정"
+              onClick={() => router.push(`/recipes/${recipe.id}/modify`)}
+            />
+          )}
           <SelectBox
-            modalType="수정"
-            onClick={() => router.push(`/recipes/${recipe.id}/modify`)}
+            modalType="삭제"
+            onClick={() => setIsDeleteCheckOpen(true)}
           />
-        )}
-        <SelectBox
-          modalType="삭제"
-          onClick={() => setIsDeleteCheckOpen(true)}
-        />
-      </SelectBoxWrapper>
+        </SelectBoxWrapper>
+      )}
     </ItemDetailModal>
   );
 }

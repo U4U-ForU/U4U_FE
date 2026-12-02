@@ -58,7 +58,7 @@ export default function RecombModal({
         isDeleteCheckOpen && (
           <CheckModal
             type="삭제"
-            target={status ? "아이템" : "조합법"}
+            target="조합법"
             onCancel={() => setIsDeleteCheckOpen(false)}
             onConfirm={() => {
               setIsDeleteCheckOpen(false);
@@ -88,18 +88,20 @@ export default function RecombModal({
         {submitter && <InfoText date={submittedAt} userName={submitter} />}
       </Top>
 
-      <SelectBoxWrapper>
-        {recipe && (
+      {!status && (
+        <SelectBoxWrapper>
+          {recipe && (
+            <SelectBox
+              modalType="수정"
+              onClick={() => router.push(`/recipes/${recipe.id}/modify`)}
+            />
+          )}
           <SelectBox
-            modalType="수정"
-            onClick={() => router.push(`/recipes/${recipe.id}/modify`)}
+            modalType="삭제"
+            onClick={() => setIsDeleteCheckOpen(true)}
           />
-        )}
-        <SelectBox
-          modalType="삭제"
-          onClick={() => setIsDeleteCheckOpen(true)}
-        />
-      </SelectBoxWrapper>
+        </SelectBoxWrapper>
+      )}
     </ItemDetailModal>
   );
 }

@@ -122,7 +122,7 @@ const Scroller = styled.div`
 
 const ListBox = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(4, 83px);
   padding: 12px 6px;
   gap: 4px;
   justify-items: center;

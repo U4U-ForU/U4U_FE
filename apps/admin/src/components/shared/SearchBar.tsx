@@ -6,6 +6,7 @@ interface SearchBarProps {
   input: string;
   onChange: (value: string) => void;
   width: number;
+  placeholder?: string;
   className?: string;
 }
 
@@ -13,6 +14,7 @@ export default function SearchBar({
   input,
   onChange,
   width,
+  placeholder = "아이템 이름으로 검색하세요",
   className,
 }: SearchBarProps) {
   return (
@@ -25,8 +27,8 @@ export default function SearchBar({
       />
       <Input
         type="text"
-        placeholder="아이템 이름으로 검색하세요"
-        aria-label="아이템 이름 검색"
+        placeholder={placeholder}
+        aria-label={placeholder}
         value={input}
         onChange={(e: ChangeEvent<HTMLInputElement>) =>
           onChange(e.target.value)

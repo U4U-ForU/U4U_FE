@@ -6,7 +6,7 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import ItemInputList from "@/src/features/itemmix/ui/itemInputList";
 import { Button } from "@u4u/ui";
-import ItemPickerSheet from "@/src/features/deal/ui/detail/ItemPickerSheet";
+import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import MixModal from "@/src/features/itemmix/ui/modal/MixModal";
 import ItemMixSuccess from "@/src/features/itemmix/ui/modal/itemMixSuccess";

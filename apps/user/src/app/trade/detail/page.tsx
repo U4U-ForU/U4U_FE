@@ -7,7 +7,7 @@ import { Button } from "@u4u/ui";
 import RoomDetail from "@/src/features/deal/ui/detail/RoomDetail";
 import CommentList from "@/src/features/deal/ui/detail/CommentList";
 import CommentInput from "@/src/features/deal/ui/detail/CommentInput";
-import ItemPickerSheet from "@/src/features/deal/ui/detail/ItemPickerSheet";
+import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import { Suspense, useEffect, useRef, useState } from "react";

@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import Image from "next/image";
-import ItemPickerSheet from "@/src/features/deal/ui/detail/ItemPickerSheet";
+import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemSlots from "@/src/features/pot/ui/ItemSlots";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import PageFrame from "@/src/shared/ui/PageFrame";

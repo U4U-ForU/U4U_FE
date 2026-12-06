@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import AuthFormLayout from "@/src/features/signup/ui/AuthFormLayout";
+import AuthFormLayout from "@/src/shared/ui/auth/AuthFormLayout";
 import {
   PasswordField,
   Requirement,

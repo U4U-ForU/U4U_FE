@@ -3,7 +3,7 @@
 import styled from "@emotion/styled";
 import ProfileHeader from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
-import SubmitItemFiltering from "@/src/features/submitItemFiltering";
+import SubmitItemFiltering from "@/src/features/submitItem/ui/SubmitItemFiltering";
 import {
   getMySubmitItemsErrorMessage,
   useMySubmitItems,

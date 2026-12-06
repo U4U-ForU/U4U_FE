@@ -3,7 +3,7 @@
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
-import ItemPickerSheet from "@/src/features/deal/ui/detail/ItemPickerSheet";
+import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import ChooseBoxList from "@/src/features/pot/ui/choose/ChooseBoxList";
 import ChooseModal from "@/src/features/pot/ui/choose/ChooseModal";

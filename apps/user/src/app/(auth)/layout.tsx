@@ -3,7 +3,7 @@
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import type { ReactNode } from "react";
-import { BOTTOM_AREA_HEIGHT } from "@/src/features/signup/ui/BottomArea";
+import { BOTTOM_AREA_HEIGHT } from "@/src/shared/ui/auth/BottomArea";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (

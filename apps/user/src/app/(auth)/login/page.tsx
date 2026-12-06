@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import AuthFormLayout from "@/src/features/signup/ui/AuthFormLayout";
+import AuthFormLayout from "@/src/shared/ui/auth/AuthFormLayout";
 import { LoginField, validateId, validateLoginPassword } from "@u4u/ui";
 import {
   getLoginErrorFields,

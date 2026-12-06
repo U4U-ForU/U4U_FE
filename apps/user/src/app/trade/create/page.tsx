@@ -5,7 +5,7 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import ItemPickerSheet from "@/src/features/deal/ui/detail/ItemPickerSheet";
+import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemList from "@/src/features/deal/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import { Button } from "@u4u/ui";

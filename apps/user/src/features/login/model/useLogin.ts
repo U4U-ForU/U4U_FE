@@ -9,8 +9,8 @@ import {
 } from "@/src/shared/api/errorResponse";
 import { saveTokens } from "@/src/shared/lib/tokenStorage";
 import { markReplace } from "@/src/shared/lib/navStack";
-import { login } from "../api/login";
-import type { LoginRequestProps } from "../api/type";
+import { login } from "@/src/shared/api/auth/login";
+import type { LoginRequestProps } from "@/src/shared/api/auth/type";
 
 const INVALID_CREDENTIALS_MESSAGE = "아이디 또는 비밀번호가 올바르지 않습니다.";
 

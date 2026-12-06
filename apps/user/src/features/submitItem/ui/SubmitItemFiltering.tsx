@@ -4,7 +4,7 @@ import { useState } from "react";
 import DropDown from "@/src/shared/ui/DropDown";
 import EmptyList from "@/src/shared/ui/EmptyList";
 import SubmitItemList from "@/src/entities/submitItem/ui/SubmitItemList";
-import SubmitItemCard from "@/src/features/submitItem/ui/SubmitItemCard";
+import SubmitItemCard from "./SubmitItemCard";
 import {
   SUBMIT_FILTERS,
   type SubmitFilter,

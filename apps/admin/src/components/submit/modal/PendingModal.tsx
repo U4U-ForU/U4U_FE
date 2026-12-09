@@ -12,7 +12,7 @@ import ItemDetailModal from "./ItemDetailModal";
 import ItemTitle from "./modalItem/ItemTitle";
 import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal, { type CheckType } from "./CheckModal";
-import { formatDate } from "@/src/shared/lib/formatDate";
+import { formatDate } from "@u4u/shared";
 import useApproveSubmitItem, {
   getApproveSubmitItemErrorMessage,
 } from "@/src/hooks/submit/useApproveSubmitItem";

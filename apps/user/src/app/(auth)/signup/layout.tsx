@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { markReplace } from "@/src/shared/lib/navStack";
+import { markReplace } from "@u4u/shared";
 import { useEffect, type ReactNode } from "react";
 import {
   SignupProvider,

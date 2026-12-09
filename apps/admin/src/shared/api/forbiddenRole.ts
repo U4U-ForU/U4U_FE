@@ -1,4 +1,4 @@
-import { UserFacingError } from "./errorResponse";
+import { UserFacingError } from "@u4u/shared";
 
 export const FORBIDDEN_LOGIN_MESSAGE = "관리자 계정으로만 로그인할 수 있습니다.";
 

@@ -10,7 +10,7 @@ import CommentList from "@/src/features/deal/ui/detail/CommentList";
 import { MOCK_COMMENTS } from "@/src/features/deal/model/detail/mockComments";
 import PostMenu from "@/src/features/deal/ui/detail/PostMenu";
 import Modal from "@/src/shared/ui/modal/Modal";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
 import { MOCK_ROOM_DETAIL } from "@/src/features/deal/model/detail/mockRoomDetail";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";

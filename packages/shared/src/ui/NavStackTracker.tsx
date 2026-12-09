@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { recordEntry } from "@/src/shared/lib/navStack";
+import { recordEntry } from "../lib/navStack";
 
 export default function NavStackTracker() {
   const pathname = usePathname();

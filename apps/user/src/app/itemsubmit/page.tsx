@@ -6,7 +6,7 @@ import ImageUploadBox from "@/src/shared/ui/ImgUploadBox";
 import { Button } from "@u4u/ui";
 import styled from "@emotion/styled";
 import { useState } from "react";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import { useRouter } from "next/navigation";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";

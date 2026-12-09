@@ -3,7 +3,7 @@
 import styled from "@emotion/styled";
 import type { FormEvent, ReactNode } from "react";
 import { Button, ErrorMessage, Question, Title } from "@u4u/ui";
-import { markReplace } from "@/src/shared/lib/navStack";
+import { markReplace } from "@u4u/shared";
 import BottomArea from "./BottomArea";
 
 interface AuthFormLayoutProps {

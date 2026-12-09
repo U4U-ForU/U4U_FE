@@ -12,7 +12,7 @@ import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { MOCK_COMMENTS } from "@/src/features/deal/model/detail/mockComments";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import { useSearchParams } from "next/navigation";
 import Page from "@/src/shared/ui/PageFrame";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";

@@ -13,10 +13,10 @@ import {
   hasSession,
   removeTokens,
   subscribeTokenChange,
-} from "@/src/shared/lib/tokenStorage";
+  markReplace,
+} from "@u4u/shared";
 import { isLoginPath, resolveAuthRedirect } from "@/src/shared/lib/authRoutes";
 import { isAdminRole } from "@/src/shared/lib/role";
-import { markReplace } from "@/src/shared/lib/navStack";
 import Loading from "./Loading";
 
 type SessionState = "guest" | "verifying" | "admin";

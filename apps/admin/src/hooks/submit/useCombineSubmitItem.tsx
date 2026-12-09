@@ -2,10 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { combineSubmitItemApi } from "@/src/api/SubmitItem";
-import {
-  createErrorMessage,
-  TOO_MANY_REQUESTS_MESSAGE,
-} from "@/src/shared/api/errorResponse";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 
 export const getCombineSubmitItemErrorMessage = createErrorMessage({
   status: {

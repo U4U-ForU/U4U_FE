@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { markReplace } from "@/src/shared/lib/navStack";
+import { markReplace } from "./navStack";
 
 export function useBackTo(path: string) {
   const router = useRouter();

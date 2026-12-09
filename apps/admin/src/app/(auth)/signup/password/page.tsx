@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import AuthFormLayout from "@/src/components/auth/AuthFormLayout";
 import {
   PasswordField,

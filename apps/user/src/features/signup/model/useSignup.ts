@@ -2,10 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { login } from "@/src/shared/api/auth/login";
-import {
-  createErrorMessage,
-  TOO_MANY_REQUESTS_MESSAGE,
-} from "@/src/shared/api/errorResponse";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 import { useSignupContext } from "@u4u/ui";
 import { signup } from "../api/signup";
 

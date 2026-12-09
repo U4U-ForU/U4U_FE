@@ -6,7 +6,7 @@ import type {
   SubmitItem,
   SubmitItemDetailApiResponse,
 } from "@/src/api/SubmitItem/type";
-import { formatDate } from "@/src/shared/lib/formatDate";
+import { formatDate } from "@u4u/shared";
 import RecombItem from "./modalItem/RecombItem";
 import SelectBox from "../shared/SelectBox";
 import InfoText from "./modalItem/InfoText";

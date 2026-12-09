@@ -3,7 +3,7 @@
 import { Global, css } from "@emotion/react";
 import Header from "@/src/shared/ui/Header";
 import ItemFiltering from "@/src/features/inventory/ui/ItemFiltering";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";

@@ -1,4 +1,5 @@
 export { default as Button } from "./Button";
+export { default as DropDown, type DropDownProps } from "./DropDown";
 export { outerTextStroke } from "./lib/textStroke";
 
 export {

@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import Image from "next/image";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

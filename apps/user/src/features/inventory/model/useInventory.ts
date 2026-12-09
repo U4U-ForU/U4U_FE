@@ -1,10 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  createErrorMessage,
-  TOO_MANY_REQUESTS_MESSAGE,
-} from "@/src/shared/api/errorResponse";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 import { getInventoryItems } from "../api/inventory";
 import type { InventoryItemsProps } from "../api/type";
 

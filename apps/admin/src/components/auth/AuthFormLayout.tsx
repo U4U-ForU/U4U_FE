@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import type { FormEvent, ReactNode } from "react";
 import { Button, ErrorMessage, Question, Title } from "@u4u/ui";
-import { markReplace } from "@/src/shared/lib/navStack";
+import { markReplace } from "@u4u/shared";
 import BackButton from "./BackButton";
 
 interface AuthFormLayoutProps {

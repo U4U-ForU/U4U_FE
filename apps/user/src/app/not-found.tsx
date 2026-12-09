@@ -3,7 +3,7 @@
 import PageFrame from "@/src/shared/ui/PageFrame";
 import styled from "@emotion/styled";
 import { Button } from "@u4u/ui";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";
 
 export default function NotFound() {

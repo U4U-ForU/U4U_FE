@@ -2,10 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getItemDetailApi } from "@/src/api/Item";
-import {
-  createErrorMessage,
-  TOO_MANY_REQUESTS_MESSAGE,
-} from "@/src/shared/api/errorResponse";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 
 export const ITEM_DETAIL_QUERY_KEY = ["itemDetail"] as const;
 

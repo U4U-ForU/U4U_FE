@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { BACK_FALLBACK_PATH, isBackBlocked } from "@/src/shared/lib/authRoutes";
-import { markReplace, previousPath } from "@/src/shared/lib/navStack";
+import { markReplace, previousPath } from "@u4u/shared";
 
 export function useSafeBack(fallback: string = BACK_FALLBACK_PATH) {
   const router = useRouter();

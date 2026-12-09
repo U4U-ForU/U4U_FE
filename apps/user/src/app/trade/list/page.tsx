@@ -6,7 +6,7 @@ import Header from "@/src/shared/ui/Header";
 import DealList from "@/src/features/deal";
 import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
 import { Button } from "@u4u/ui";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";

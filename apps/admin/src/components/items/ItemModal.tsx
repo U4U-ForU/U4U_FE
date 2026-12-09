@@ -10,7 +10,7 @@ import SubText from "@/src/components/submit/modal/modalItem/SubText";
 import useGetItemDetail, {
   getItemDetailErrorMessage,
 } from "@/src/hooks/item/useGetItemDetail";
-import { formatDate } from "@/src/shared/lib/formatDate";
+import { formatDate } from "@u4u/shared";
 import { ITEM_STATUS_LABEL } from "./itemStatus";
 
 interface ItemModalProps {

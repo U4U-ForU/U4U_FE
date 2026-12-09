@@ -1,10 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import {
-  createErrorMessage,
-  TOO_MANY_REQUESTS_MESSAGE,
-} from "@/src/shared/api/errorResponse";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 import { getInventoryItem } from "../api/inventory";
 
 export const INVENTORY_ITEM_QUERY_KEY = ["inventoryItem"] as const;

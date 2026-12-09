@@ -6,7 +6,7 @@ import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
 import type { GachaDrawCount } from "@/src/features/gacha/model/types";
-import { useBackTo } from "@/src/shared/lib/useBackTo";
+import { useBackTo } from "@u4u/shared";
 
 interface GachaReadyProps {
   onDraw: (drawCount: GachaDrawCount) => void;

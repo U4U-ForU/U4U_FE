@@ -4,8 +4,7 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { hasSession } from "@/src/shared/lib/tokenStorage";
-import { markReplace } from "@/src/shared/lib/navStack";
+import { hasSession, markReplace } from "@u4u/shared";
 
 export default function Splash() {
   const router = useRouter();

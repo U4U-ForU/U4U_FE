@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 import type { GachaDrawCount } from "@/src/features/gacha/model/types";
 import { useBackTo } from "@u4u/shared";
 
@@ -14,7 +14,7 @@ interface GachaReadyProps {
 
 export default function GachaReady({ onDraw }: GachaReadyProps) {
   const goBack = useBackTo("/main");
-  const starCount = useUserStarStore((state) => state.starCount);
+  const currency = useCurrency();
 
   return (
     <Wrapper>
@@ -40,7 +40,7 @@ export default function GachaReady({ onDraw }: GachaReadyProps) {
             onClick={() => onDraw(1)}
           />
         </Buttons>
-        <CurrentStar>현재 별 보유 : {starCount}</CurrentStar>
+        <CurrentStar>현재 별 보유 : {currency}</CurrentStar>
       </Bottom>
     </Wrapper>
   );

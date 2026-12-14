@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import { Button } from "@u4u/ui";
 import StarWrppaer from "./Star/StarWrppaer";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 import {
   GACHA_DRAW_COST,
   type GachaDrawCount,
@@ -18,9 +18,9 @@ export default function GachaModal({
   onCancel,
   onConfirm,
 }: GachaModalProps) {
-  const starCount = useUserStarStore((state) => state.starCount);
+  const currency = useCurrency();
   const drawCost = GACHA_DRAW_COST[drawCount];
-  const hasEnoughStars = starCount >= drawCost;
+  const hasEnoughStars = currency >= drawCost;
 
   return (
     <Wrapper>
@@ -33,7 +33,7 @@ export default function GachaModal({
       </Top>
       <StarWrppaer drawCount={drawCount} />
       {!hasEnoughStars && (
-        <Warning role="alert">별이 {drawCost - starCount}개 부족해요.</Warning>
+        <Warning role="alert">별이 {drawCost - currency}개 부족해요.</Warning>
       )}
       <ButtonWrapper>
         <Button

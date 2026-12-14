@@ -10,7 +10,10 @@ import GachaBeforeResult from "@/src/features/gacha/ui/page/GachaBeforeResult";
 import GachaResult from "@/src/features/gacha/ui/page/GachaResult";
 import GachaAllResult from "@/src/features/gacha/ui/page/GachaAllResult";
 import Modal from "@/src/shared/ui/modal/ModalParent";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import {
+  useAdjustCurrency,
+  useCurrency,
+} from "@/src/entities/user/model/useCurrency";
 import {
   GACHA_DRAW_COST,
   type GachaDrawCount,
@@ -22,11 +25,15 @@ export default function Gacha() {
   const [drawCount, setDrawCount] = useState<GachaDrawCount>(10);
   const { step, items, draw, finishDrawing, showResult, showAllResult, reset } =
     useGachaFlow();
-  const spendStars = useUserStarStore((state) => state.spendStars);
+  const currency = useCurrency();
+  const adjustCurrency = useAdjustCurrency();
 
   const confirmDraw = () => {
-    if (!spendStars(GACHA_DRAW_COST[drawCount])) return;
+    const drawCost = GACHA_DRAW_COST[drawCount];
 
+    if (currency < drawCost) return;
+
+    adjustCurrency(-drawCost);
     setIsModalOpen(false);
     draw(drawCount);
   };

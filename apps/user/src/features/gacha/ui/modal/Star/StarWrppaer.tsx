@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import Star from "./Star";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 import {
   GACHA_DRAW_COST,
   type GachaDrawCount,
@@ -12,14 +12,14 @@ interface StarWrppaerProps {
 }
 
 export default function StarWrppaer({ drawCount }: StarWrppaerProps) {
-  const starCount = useUserStarStore((state) => state.starCount);
+  const currency = useCurrency();
   const drawCost = GACHA_DRAW_COST[drawCount];
 
   return (
     <StarWrapper>
       <Star
         state="before"
-        count={starCount}
+        count={currency}
         fontColor="#8E8889"
         backgroundColor="#E0DDDD"
         boxShadow={false}
@@ -28,7 +28,7 @@ export default function StarWrppaer({ drawCount }: StarWrppaerProps) {
       <Image src={"/img/Gacha/arrow.svg"} width={12} height={10} alt="화살표" />
       <Star
         state="after"
-        count={Math.max(starCount - drawCost, 0)}
+        count={Math.max(currency - drawCost, 0)}
         fontColor="#A75959"
         backgroundColor="#FFE7E7"
         boxShadow={false}

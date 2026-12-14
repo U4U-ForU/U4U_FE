@@ -7,7 +7,7 @@ import DailyCheckBlock from "./block/DailyCheckBlock";
 import DailyCheckCover from "./cover/DailyCheckCover";
 import DailyCheckCompleteModal from "./cover/DailyCheckCompleteModal";
 import Rope from "./Rope";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useAdjustCurrency } from "@/src/entities/user/model/useCurrency";
 import { RESULT_MODAL_DURATION } from "@/src/shared/ui/modal/resultDuration";
 import {
   claimToday,
@@ -28,7 +28,7 @@ export default function DailyCheck() {
   const isClaimed = claimedDate === getToday();
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const addStars = useUserStarStore((state) => state.addStars);
+  const adjustCurrency = useAdjustCurrency();
 
   useEffect(() => {
     return () => {
@@ -44,7 +44,7 @@ export default function DailyCheck() {
     if (isClaimed) return;
 
     claimToday();
-    addStars(DAILY_REWARD);
+    adjustCurrency(DAILY_REWARD);
     setIsNoticeOpen(true);
 
     if (timerRef.current !== null) clearTimeout(timerRef.current);

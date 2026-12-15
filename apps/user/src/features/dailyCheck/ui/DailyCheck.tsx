@@ -42,9 +42,9 @@ export default function DailyCheck() {
 
   const showNotice = () => {
     if (isClaimed) return;
+    if (!adjustCurrency(DAILY_REWARD)) return;
 
     claimToday();
-    adjustCurrency(DAILY_REWARD);
     setIsNoticeOpen(true);
 
     if (timerRef.current !== null) clearTimeout(timerRef.current);

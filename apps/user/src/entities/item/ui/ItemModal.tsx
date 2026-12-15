@@ -45,7 +45,7 @@ export default function ItemModal({
         />
       </ImageArea>
       <ItemName>{itemName}</ItemName>
-      <ItemDes>{itemDescription}</ItemDes>
+      <ItemDes tabIndex={0}>{itemDescription}</ItemDes>
       <TradeButton
         text={ButtonText}
         onClick={onButtonClick}
@@ -127,7 +127,8 @@ const ItemDes = styled.div`
   font-weight: 400;
   line-height: 150%;
   align-self: stretch;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-height: 0;
   height: calc(1.5em * 3);
   overflow-y: auto;
   overscroll-behavior: contain;

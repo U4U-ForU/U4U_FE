@@ -50,7 +50,7 @@ export default function SubmitItemModal({
         />
       </ImageArea>
       <ItemName>{itemName}</ItemName>
-      <ItemDes $hasButton={canCancel}>{itemDescription}</ItemDes>
+      <ItemDes tabIndex={0} $hasButton={canCancel}>{itemDescription}</ItemDes>
       {canCancel && (
         <CancelButton
           text="제출 취소하기"

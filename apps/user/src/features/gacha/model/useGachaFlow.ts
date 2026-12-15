@@ -1,29 +1,62 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
+import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
+import { CURRENCY_QUERY_KEY } from "@/src/entities/user/model/useCurrency";
+import { pullGacha } from "../api/gacha";
 import type { GachaDrawCount, GachaItem, GachaStep } from "./types";
-import { createMockGachaItems } from "./mockItems";
 
-const requestGacha = async (
-  drawCount: GachaDrawCount,
-): Promise<GachaItem[]> => {
-  await new Promise((resolve) => setTimeout(resolve, 500));
+export const getGachaPullErrorMessage = createErrorMessage({
+  status: {
+    429: TOO_MANY_REQUESTS_MESSAGE,
+  },
+  preferServerMessage: true,
+  fallback: "뽑기에 실패했어요. 잠시 후 다시 시도해주세요.",
+});
 
-  return createMockGachaItems(drawCount);
-};
+interface DrawResult {
+  items: GachaItem[] | null;
+  error: unknown;
+}
 
 export function useGachaFlow() {
+  const queryClient = useQueryClient();
   const [step, setStep] = useState<GachaStep>("ready");
   const [items, setItems] = useState<GachaItem[]>([]);
-  const resultRef = useRef<Promise<GachaItem[]> | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const resultRef = useRef<Promise<DrawResult> | null>(null);
 
-  const draw = useCallback((drawCount: GachaDrawCount) => {
-    resultRef.current = requestGacha(drawCount);
-    setStep("drawing");
-  }, []);
+  const draw = useCallback(
+    (drawCount: GachaDrawCount) => {
+      setErrorMessage("");
+
+      resultRef.current = pullGacha(drawCount).then(
+        (results) => {
+          queryClient.invalidateQueries({ queryKey: CURRENCY_QUERY_KEY });
+
+          return { items: results, error: null };
+        },
+        (error: unknown) => ({ items: null, error }),
+      );
+
+      setStep("drawing");
+    },
+    [queryClient],
+  );
 
   const finishDrawing = useCallback(async () => {
-    setItems((await resultRef.current) ?? []);
+    const result = await resultRef.current;
+
+    if (!result) return;
+
+    if (result.items === null) {
+      setErrorMessage(getGachaPullErrorMessage(result.error));
+      setStep("ready");
+      return;
+    }
+
+    setItems(result.items);
     setStep("beforeResult");
   }, []);
 
@@ -44,6 +77,7 @@ export function useGachaFlow() {
   return {
     step,
     items,
+    errorMessage,
     draw,
     finishDrawing,
     showResult,

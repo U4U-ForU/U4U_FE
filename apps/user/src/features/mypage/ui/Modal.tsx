@@ -6,7 +6,7 @@ import Coin from "@/src/entities/user/ui/Coin";
 import Image from "next/image";
 import CloseButton from "@/src/shared/ui/CloseButton";
 import { useRef, useState, type ChangeEvent } from "react";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 import { NICKNAME_MAX_LENGTH, validateNickname } from "@u4u/ui";
 
 const DEFAULT_PROFILE_IMAGE = "/img/ProfileImg.svg";
@@ -22,7 +22,7 @@ export default function MypageModal({ isOpen, onClose }: MypageModalProps) {
   const [imageUrl, setImageUrl] = useState(DEFAULT_PROFILE_IMAGE);
   const [isEditing, setIsEditing] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const starCount = useUserStarStore((state) => state.starCount);
+  const currency = useCurrency();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleClose = () => {
@@ -84,7 +84,7 @@ export default function MypageModal({ isOpen, onClose }: MypageModalProps) {
     <ModalParent isOpen={isOpen} onClose={handleClose}>
       <Wrapper>
         <Top>
-          <Coin coin={starCount} />
+          <Coin coin={currency} />
           <ModalCloseButton onClick={handleClose} color="#8E8889" />
         </Top>
         <Character src={"/img/u4u.svg"} width={202} height={192} alt="뽀유" />

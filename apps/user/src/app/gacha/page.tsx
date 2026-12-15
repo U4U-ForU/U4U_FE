@@ -10,7 +10,7 @@ import GachaBeforeResult from "@/src/features/gacha/ui/page/GachaBeforeResult";
 import GachaResult from "@/src/features/gacha/ui/page/GachaResult";
 import GachaAllResult from "@/src/features/gacha/ui/page/GachaAllResult";
 import Modal from "@/src/shared/ui/modal/ModalParent";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 import {
   GACHA_DRAW_COST,
   type GachaDrawCount,
@@ -20,12 +20,20 @@ import PageFrame from "@/src/shared/ui/PageFrame";
 export default function Gacha() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [drawCount, setDrawCount] = useState<GachaDrawCount>(10);
-  const { step, items, draw, finishDrawing, showResult, showAllResult, reset } =
-    useGachaFlow();
-  const spendStars = useUserStarStore((state) => state.spendStars);
+  const {
+    step,
+    items,
+    errorMessage,
+    draw,
+    finishDrawing,
+    showResult,
+    showAllResult,
+    reset,
+  } = useGachaFlow();
+  const currency = useCurrency();
 
   const confirmDraw = () => {
-    if (!spendStars(GACHA_DRAW_COST[drawCount])) return;
+    if (currency < GACHA_DRAW_COST[drawCount]) return;
 
     setIsModalOpen(false);
     draw(drawCount);
@@ -35,6 +43,7 @@ export default function Gacha() {
     <Page>
       {step === "ready" && (
         <GachaReady
+          errorMessage={errorMessage}
           onDraw={(selectedDrawCount) => {
             setDrawCount(selectedDrawCount);
             setIsModalOpen(true);

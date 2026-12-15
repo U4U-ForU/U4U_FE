@@ -8,6 +8,7 @@ import SkipButton from "../SkipButton";
 import { SkipArea } from "@/src/features/gacha/ui/SkipArea";
 import ArrowButton from "../ArrowButton";
 import Infomation from "../modal/Infomation";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 import type { GachaItem } from "../../model/types";
 
 interface GachaResultProps {
@@ -49,6 +50,8 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
   const axisRef = useRef<SwipeAxis>("undecided");
 
   const currentItem = items[index];
+  const currentImage = useItemImage(currentItem?.imageUrl);
+  const leavingImage = useItemImage(leaving?.item.imageUrl);
   const isSingleDraw = items.length === 1;
   const isFirst = index === 0;
   const isLast = index === items.length - 1;
@@ -172,9 +175,10 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
           <FrontCard $tilted={!isSingleDraw}>
             <CardSlide key={index} $direction={direction}>
               <ItemModal
-                img={currentItem.imageUrl}
+                img={currentImage.src}
+                onImageError={currentImage.onError}
                 itemName={currentItem.name}
-                itemDescription={currentItem.description}
+                itemDescription=""
                 ButtonText={buttonLabel}
                 onClose={onSkip}
                 onButtonClick={isLast ? onSkip : goNext}
@@ -194,9 +198,10 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
                 onAnimationEnd={() => setLeaving(null)}
               >
                 <ItemModal
-                  img={leaving.item.imageUrl}
+                  img={leavingImage.src}
+                  onImageError={leavingImage.onError}
                   itemName={leaving.item.name}
-                  itemDescription={leaving.item.description}
+                  itemDescription=""
                   ButtonText={leaving.label}
                   onClose={noop}
                   onButtonClick={noop}

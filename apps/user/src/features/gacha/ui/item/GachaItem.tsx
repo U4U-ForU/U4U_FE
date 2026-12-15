@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import styled from "@emotion/styled";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 
 interface GachaItemProps {
   itemName: string;
@@ -12,9 +15,17 @@ export default function GachaItem({
   imageUrl,
   onClick,
 }: GachaItemProps) {
+  const image = useItemImage(imageUrl);
+
   return (
     <Wrapper type="button" onClick={onClick}>
-      <Image src={imageUrl} width={50} height={50} alt="아이템 이미지" />
+      <Image
+        src={image.src}
+        width={50}
+        height={50}
+        alt="아이템 이미지"
+        onError={image.onError}
+      />
       <ItemName>{itemName}</ItemName>
     </Wrapper>
   );

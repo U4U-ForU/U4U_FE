@@ -3,18 +3,18 @@
 import styled from "@emotion/styled";
 import Coin from "../entities/user/ui/Coin";
 import UserProfile from "../entities/user/ui/Profile";
-import { useUserStarStore } from "@/src/entities/user/model/useUserStarStore";
+import { useCurrency } from "@/src/entities/user/model/useCurrency";
 
 interface MainHeaderProps {
   onProfileClick?: () => void;
 }
 
 export default function MainHeader({ onProfileClick }: MainHeaderProps) {
-  const starCount = useUserStarStore((state) => state.starCount);
+  const currency = useCurrency();
 
   return (
     <Wrapper>
-      <Coin coin={starCount} />
+      <Coin coin={currency} />
       <UserProfile onClick={onProfileClick} />
     </Wrapper>
   );

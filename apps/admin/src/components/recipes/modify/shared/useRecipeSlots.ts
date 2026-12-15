@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ResultItemData } from "../main/result/mock_result";
+import type { SlotItem } from "./dragType";
 import type { SlotHighlight } from "./slotStyle";
 
 export const SLOT_COUNT = 3;
@@ -7,12 +7,12 @@ export const SLOT_COUNT = 3;
 export type Target = "result" | number;
 
 export function useRecipeSlots(
-  initialResult: ResultItemData | null = null,
-  initialIngredients: readonly string[] = [],
+  initialResult: SlotItem | null = null,
+  initialIngredients: readonly SlotItem[] = [],
   slotCount: number = SLOT_COUNT,
 ) {
-  const [result, setResult] = useState<ResultItemData | null>(initialResult);
-  const [slots, setSlots] = useState<(string | null)[]>(() =>
+  const [result, setResult] = useState<SlotItem | null>(initialResult);
+  const [slots, setSlots] = useState<(SlotItem | null)[]>(() =>
     Array.from(
       { length: slotCount },
       (_, index) => initialIngredients[index] ?? null,
@@ -49,17 +49,14 @@ export function useRecipeSlots(
     );
   }, []);
 
-  const setResultName = useCallback(
-    (name: string) => setResult({ name, description: "" }),
-    [],
-  );
+  const setResultItem = useCallback((item: SlotItem) => setResult(item), []);
 
   const removeResult = useCallback(() => setResult(null), []);
 
-  const setItemAt = useCallback((index: number, name: string) => {
+  const setItemAt = useCallback((index: number, item: SlotItem) => {
     setSlots((prev) => {
       const next = [...prev];
-      next[index] = name;
+      next[index] = item;
       return next;
     });
   }, []);
@@ -73,25 +70,25 @@ export function useRecipeSlots(
   }, []);
 
   const addItem = useCallback(
-    (name: string) => {
+    (item: SlotItem) => {
       if (target === null) return;
-      if (target === "result") setResultName(name);
-      else setItemAt(target, name);
+      if (target === "result") setResultItem(item);
+      else setItemAt(target, item);
       setPickedTarget(null);
     },
-    [target, setResultName, setItemAt],
+    [target, setResultItem, setItemAt],
   );
 
   return {
     result,
     slots,
-    canSubmit: result !== null && slots.every((name) => name !== null),
+    canSubmit: result !== null && slots.every((item) => item !== null),
     resultHighlight: highlightOf("result"),
     slotHighlights: slots.map((_, index) => highlightOf(index)),
     pickTarget: setPickedTarget,
     setOver,
     addItem,
-    setResultName,
+    setResultItem,
     removeResult,
     setItemAt,
     removeItem,

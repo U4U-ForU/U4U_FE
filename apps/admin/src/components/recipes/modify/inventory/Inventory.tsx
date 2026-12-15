@@ -4,9 +4,10 @@ import styled from "@emotion/styled";
 import ItemList from "./ItemList";
 import SearchBar from "@/src/components/shared/SearchBar";
 import { useState } from "react";
+import type { SlotItem } from "../shared/dragType";
 
 interface InventoryProps {
-  onSelect: (name: string) => void;
+  onSelect: (item: SlotItem) => void;
 }
 
 export default function Inventory({ onSelect }: InventoryProps) {

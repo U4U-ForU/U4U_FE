@@ -26,11 +26,14 @@ export default function Page() {
     pickTarget,
     setOver,
     addItem,
-    setResultName,
+    setResultItem,
     removeResult,
     setItemAt,
     removeItem,
-  } = useRecipeSlots(recipe.result, recipe.ingredients);
+  } = useRecipeSlots(
+    recipe.result,
+    recipe.ingredients.map((name) => ({ name })),
+  );
 
   return (
     <>
@@ -42,7 +45,7 @@ export default function Page() {
             highlight={resultHighlight}
             onPick={() => pickTarget("result")}
             onRemove={removeResult}
-            onDropItem={setResultName}
+            onDropItem={setResultItem}
             onOverChange={(isOver) => setOver("result", isOver)}
           />
           <InfoLine />

@@ -1,23 +1,37 @@
 import styled from "@emotion/styled";
-import type { ResultItemData } from "./mock_result";
 import ItemSlot from "../../shared/ItemSlot";
 import type { SlotHighlight } from "../../shared/slotStyle";
+import type { SlotItem } from "../../shared/dragType";
+import useGetItemDetail, {
+  getItemDetailErrorMessage,
+} from "@/src/hooks/item/useGetItemDetail";
 
 interface ResultItemProps {
-  result: ResultItemData | null;
+  result: SlotItem | null;
   highlight: SlotHighlight;
   onPick: () => void;
   onRemove: () => void;
-  onDropItem: (name: string) => void;
+  onDropItem: (item: SlotItem) => void;
   onOverChange: (isOver: boolean) => void;
 }
 
 export default function ResultItem({ result, ...slot }: ResultItemProps) {
+  const missingItemId =
+    result?.description === undefined ? (result?.itemId ?? null) : null;
+  const { data: detail, error } = useGetItemDetail(missingItemId);
+
+  const getDescription = () => {
+    if (result?.description !== undefined) return result.description;
+    if (error && !detail) return getItemDetailErrorMessage(error);
+
+    return detail?.description ?? "";
+  };
+
   return (
     <Wrapper>
       <Slot
         {...slot}
-        name={result?.name ?? null}
+        item={result}
         emptyLabel="결과 아이템 칸"
         size={200}
         plusSize={20}
@@ -25,7 +39,7 @@ export default function ResultItem({ result, ...slot }: ResultItemProps) {
       />
       <ItemInfo>
         <ItemName>{result?.name}</ItemName>
-        <ItemDesc>{result?.description}</ItemDesc>
+        <ItemDesc>{getDescription()}</ItemDesc>
       </ItemInfo>
     </Wrapper>
   );

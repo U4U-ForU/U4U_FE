@@ -24,6 +24,7 @@ import useRejectSubmitItem, {
   getRejectSubmitItemErrorMessage,
 } from "@/src/hooks/submit/useRejectSubmitItem";
 import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface SubmitAction {
   isPending: boolean;
@@ -50,6 +51,7 @@ export default function PendingModal({
   onClose,
 }: PendingModalProps) {
   const titleId = useId();
+  const router = useRouter();
   const [checkType, setCheckType] = useState<CheckType | null>(null);
   const [resultType, setResultType] = useState<CheckType | null>(null);
   const submittedAt = formatDate(detail?.createdAt ?? item?.createdAt);
@@ -93,6 +95,12 @@ export default function PendingModal({
     setCheckType(null);
   };
 
+  const confirmResult = () => {
+    onClose();
+
+    if (resultType === "등록") router.push("/recipes");
+  };
+
   const handleConfirm = () => {
     if (!action) {
       closeCheck();
@@ -117,7 +125,11 @@ export default function PendingModal({
       imageUrl={detail?.imageUrl ?? item?.imageUrl}
       overlay={
         resultType ? (
-          <ResultModal type={resultType} onConfirm={onClose} />
+          <ResultModal
+            type={resultType}
+            onConfirm={confirmResult}
+            onDismiss={onClose}
+          />
         ) : (
           checkType && (
             <CheckModal

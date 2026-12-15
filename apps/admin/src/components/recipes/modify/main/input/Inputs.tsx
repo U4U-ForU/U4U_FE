@@ -1,13 +1,14 @@
 import styled from "@emotion/styled";
 import Input from "./Input";
 import type { SlotHighlight } from "../../shared/slotStyle";
+import type { SlotItem } from "../../shared/dragType";
 
 interface InputsProps {
-  slots: (string | null)[];
+  slots: (SlotItem | null)[];
   highlights: SlotHighlight[];
   onPick: (index: number) => void;
   onRemove: (index: number) => void;
-  onDropItem: (index: number, name: string) => void;
+  onDropItem: (index: number, item: SlotItem) => void;
   onOverChange: (index: number, isOver: boolean) => void;
 }
 
@@ -21,10 +22,10 @@ export default function Inputs({
 }: InputsProps) {
   return (
     <Wrapper>
-      {slots.map((name, idx) => (
+      {slots.map((item, idx) => (
         <Input
           key={idx}
-          name={name}
+          item={item}
           index={idx}
           highlight={highlights[idx]}
           onPick={() => onPick(idx)}

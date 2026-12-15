@@ -18,6 +18,9 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Recipe } from "../../recipes/mock_recipes";
 
+// TODO: 조합법 API 연동 후 실제 제출 시각·작성자로 교체
+const RECIPE_PLACEHOLDER = { date: "2026.11.11", userName: "maremare" };
+
 interface RecombModalProps {
   recipe: Recipe | null;
   name?: string;
@@ -85,7 +88,16 @@ export default function RecombModal({
           </ImageWrapper>
         )}
 
-        {submitter && <InfoText date={submittedAt} userName={submitter} />}
+        {submitter ? (
+          <InfoText date={submittedAt} userName={submitter} />
+        ) : (
+          recipe && (
+            <InfoText
+              date={RECIPE_PLACEHOLDER.date}
+              userName={RECIPE_PLACEHOLDER.userName}
+            />
+          )
+        )}
       </Top>
 
       {!status && (

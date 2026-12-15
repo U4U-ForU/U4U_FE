@@ -1,8 +1,8 @@
 import type { DragEvent } from "react";
-import { ITEM_DRAG_TYPE } from "./dragType";
+import { ITEM_DRAG_TYPE, readDraggedItem, type SlotItem } from "./dragType";
 
 export function useItemDrop(
-  onDropItem: (name: string) => void,
+  onDropItem: (item: SlotItem) => void,
   onOverChange: (isOver: boolean) => void,
 ) {
   return {
@@ -20,7 +20,9 @@ export function useItemDrop(
       if (!e.dataTransfer.types.includes(ITEM_DRAG_TYPE)) return;
       e.preventDefault();
       onOverChange(false);
-      const dropped = e.dataTransfer.getData(ITEM_DRAG_TYPE);
+
+      const dropped = readDraggedItem(e.dataTransfer.getData(ITEM_DRAG_TYPE));
+
       if (dropped) onDropItem(dropped);
     },
   };

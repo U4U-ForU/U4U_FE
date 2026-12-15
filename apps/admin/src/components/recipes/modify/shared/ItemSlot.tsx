@@ -3,9 +3,11 @@ import Image from "next/image";
 import PlusIcon from "./PlusIcon";
 import { NEXT_BACKGROUND, NEXT_COLOR, type SlotHighlight } from "./slotStyle";
 import { useItemDrop } from "./useItemDrop";
+import type { SlotItem } from "./dragType";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
 
 interface ItemSlotProps {
-  name: string | null;
+  item: SlotItem | null;
   emptyLabel: string;
   size: number;
   plusSize?: number;
@@ -13,13 +15,13 @@ interface ItemSlotProps {
   highlight: SlotHighlight;
   onPick: () => void;
   onRemove: () => void;
-  onDropItem: (name: string) => void;
+  onDropItem: (item: SlotItem) => void;
   onOverChange: (isOver: boolean) => void;
   className?: string;
 }
 
 export default function ItemSlot({
-  name,
+  item,
   emptyLabel,
   size,
   plusSize = 15,
@@ -32,7 +34,7 @@ export default function ItemSlot({
   className,
 }: ItemSlotProps) {
   const dropHandlers = useItemDrop(onDropItem, onOverChange);
-  const filled = name !== null;
+  const filled = item !== null;
 
   return (
     <Wrapper className={className} {...dropHandlers}>
@@ -44,7 +46,7 @@ export default function ItemSlot({
         $filled={filled}
         $highlight={highlight}
         aria-label={
-          name ??
+          item?.name ??
           `${emptyLabel} 비어 있음${
             highlight === "none"
               ? ", 여기에 넣으려면 선택"
@@ -54,7 +56,7 @@ export default function ItemSlot({
       >
         {filled ? (
           <Image
-            src={"/tempImg/itemImg/itemImg.svg"}
+            src={itemImageSrc(item.imageUrl)}
             width={size}
             height={size}
             alt={imageAlt}
@@ -67,7 +69,7 @@ export default function ItemSlot({
       {filled && (
         <DeleteButton
           type="button"
-          aria-label={`${name} 빼기`}
+          aria-label={`${item.name} 빼기`}
           onClick={onRemove}
         >
           <Image

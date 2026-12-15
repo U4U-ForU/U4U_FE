@@ -1,28 +1,29 @@
 import styled from "@emotion/styled";
 import ItemSlot from "../../shared/ItemSlot";
 import type { SlotHighlight } from "../../shared/slotStyle";
+import type { SlotItem } from "../../shared/dragType";
 
 interface InputProps {
-  name: string | null;
+  item: SlotItem | null;
   index: number;
   highlight: SlotHighlight;
   onPick: () => void;
   onRemove: () => void;
-  onDropItem: (name: string) => void;
+  onDropItem: (item: SlotItem) => void;
   onOverChange: (isOver: boolean) => void;
 }
 
-export default function Input({ name, index, ...slot }: InputProps) {
+export default function Input({ item, index, ...slot }: InputProps) {
   return (
     <Wrapper>
       <ItemSlot
         {...slot}
-        name={name}
+        item={item}
         emptyLabel={`${index + 1}번 재료 칸`}
         size={136}
         imageAlt=""
       />
-      <ItemName>{name}</ItemName>
+      <ItemName>{item?.name}</ItemName>
     </Wrapper>
   );
 }

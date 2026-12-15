@@ -13,20 +13,33 @@ const RESULT_TEXT: Record<CheckType, string> = {
   삭제: "삭제됐습니다",
 };
 
+const CONFIRM_LABEL: Record<CheckType, keyof typeof TYPE_COLORS> = {
+  승인: "확인",
+  거절: "확인",
+  등록: "조합법 관리",
+  삭제: "확인",
+};
+
 interface ResultModalProps {
   type: CheckType;
   onConfirm: () => void;
+  onDismiss?: () => void;
 }
 
-export default function ResultModal({ type, onConfirm }: ResultModalProps) {
+export default function ResultModal({
+  type,
+  onConfirm,
+  onDismiss,
+}: ResultModalProps) {
   const titleId = useId();
-  const { ref, handleKeyDown } = useDialogFocus(onConfirm);
+  const dismiss = onDismiss ?? onConfirm;
+  const { ref, handleKeyDown } = useDialogFocus(dismiss);
 
   return (
     <Backdrop
       onClick={(event) => {
         event.stopPropagation();
-        onConfirm();
+        dismiss();
       }}
     >
       <Wrapper
@@ -41,7 +54,7 @@ export default function ResultModal({ type, onConfirm }: ResultModalProps) {
         <Title id={titleId} $colors={TYPE_COLORS[type]}>
           {RESULT_TEXT[type]}
         </Title>
-        <SelectBox type="확인" width={280} onClick={onConfirm} />
+        <SelectBox type={CONFIRM_LABEL[type]} width={280} onClick={onConfirm} />
       </Wrapper>
     </Backdrop>
   );

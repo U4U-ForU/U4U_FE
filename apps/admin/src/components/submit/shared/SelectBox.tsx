@@ -16,6 +16,7 @@ export const TYPE_COLORS = {
   등록: { border: "#5C87A0", background: "#69ADD4" },
   취소: { border: "#D0CCCC", background: "#F9F8F8" },
   확인: { border: "#5C87A0", background: "#69ADD4" },
+  "조합법 관리": { border: "#5C87A0", background: "#69ADD4" },
   삭제: { border: "#A06D6D", background: "#E26C7A" },
 };
 

@@ -12,6 +12,7 @@ import ItemDetailModal from "./ItemDetailModal";
 import ItemTitle from "./modalItem/ItemTitle";
 import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal, { type CheckType } from "./CheckModal";
+import ResultModal from "./ResultModal";
 import { formatDate } from "@u4u/shared";
 import useApproveSubmitItem, {
   getApproveSubmitItemErrorMessage,
@@ -50,6 +51,7 @@ export default function PendingModal({
 }: PendingModalProps) {
   const titleId = useId();
   const [checkType, setCheckType] = useState<CheckType | null>(null);
+  const [resultType, setResultType] = useState<CheckType | null>(null);
   const submittedAt = formatDate(detail?.createdAt ?? item?.createdAt);
   const submitter = detail?.submitterLoginId ?? item?.submitterLoginId;
   const submissionId = detail?.submissionId ?? item?.submissionId;
@@ -102,7 +104,7 @@ export default function PendingModal({
 
     action.run(submissionId, () => {
       setCheckType(null);
-      onClose();
+      setResultType(checkType);
     });
   };
 
@@ -114,14 +116,18 @@ export default function PendingModal({
       status={status}
       imageUrl={detail?.imageUrl ?? item?.imageUrl}
       overlay={
-        checkType && (
-          <CheckModal
-            type={checkType}
-            isPending={action?.isPending ?? false}
-            errorMessage={action?.errorMessage ?? ""}
-            onCancel={closeCheck}
-            onConfirm={handleConfirm}
-          />
+        resultType ? (
+          <ResultModal type={resultType} onConfirm={onClose} />
+        ) : (
+          checkType && (
+            <CheckModal
+              type={checkType}
+              isPending={action?.isPending ?? false}
+              errorMessage={action?.errorMessage ?? ""}
+              onCancel={closeCheck}
+              onConfirm={handleConfirm}
+            />
+          )
         )
       }
     >

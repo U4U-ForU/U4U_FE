@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import styled from "@emotion/styled";
 import type { SubmitStatus } from "../model/types";
 import SubmitStatusBadge from "./SubmitStatusBadge";
@@ -23,7 +24,13 @@ export default function SubmitItem({
   return (
     <Wrapper type="button" onClick={onClick}>
       <Status status={status} />
-      <Img src={image.src} alt="" onError={image.onError} />
+      <Img
+        src={image.src}
+        width={136}
+        height={136}
+        alt=""
+        onError={image.onError}
+      />
       <ItemName>{itemName}</ItemName>
     </Wrapper>
   );
@@ -49,7 +56,7 @@ const Wrapper = styled.button`
   -webkit-tap-highlight-color: transparent;
 `;
 
-const Img = styled.img`
+const Img = styled(Image)`
   display: flex;
   height: 136px;
   justify-content: center;

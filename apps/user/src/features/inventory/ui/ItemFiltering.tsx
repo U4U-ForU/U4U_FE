@@ -1,6 +1,5 @@
 import { useState } from "react";
 import FilterBoxList from "./FilterBoxList";
-import EmptyList from "@/src/shared/ui/EmptyList";
 import ItemList from "./ItemList";
 import type { ItemFilter } from "@/src/entities/item/model/types";
 import type { InventoryItemResponse } from "../api/type";
@@ -31,11 +30,11 @@ export default function ItemFiltering({
   return (
     <>
       <FilterBoxList value={filter} onChange={setFilter} />
-      {filteredItems.length === 0 ? (
-        <EmptyList text={EMPTY_MESSAGE[filter]} />
-      ) : (
-        <ItemList items={filteredItems} filter={filter} />
-      )}
+      <ItemList
+        items={filteredItems}
+        filter={filter}
+        emptyMessage={EMPTY_MESSAGE[filter]}
+      />
     </>
   );
 }

@@ -9,6 +9,10 @@ import { SkipArea } from "@/src/features/gacha/ui/SkipArea";
 import ArrowButton from "../ArrowButton";
 import Infomation from "../modal/Infomation";
 import { useItemImage } from "@/src/shared/lib/useItemImage";
+import {
+  getItemDetailErrorMessage,
+  useItemDetail,
+} from "@/src/entities/item/model/useItemDetail";
 import type { GachaItem } from "../../model/types";
 
 interface GachaResultProps {
@@ -40,6 +44,17 @@ const STACK_STEP = (depth: number) =>
 const SWIPE_THRESHOLD = 50;
 
 const noop = () => {};
+
+const describeItem = ({
+  data,
+  isPending,
+  error,
+}: ReturnType<typeof useItemDetail>) => {
+  if (isPending) return "불러오는 중입니다";
+  if (error && !data) return getItemDetailErrorMessage(error);
+
+  return data?.description ?? "";
+};
 const DRAG_START_THRESHOLD = 10;
 
 export default function GachaResult({ items, onSkip }: GachaResultProps) {
@@ -52,6 +67,10 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
   const currentItem = items[index];
   const currentImage = useItemImage(currentItem?.imageUrl);
   const leavingImage = useItemImage(leaving?.item.imageUrl);
+  const currentDetail = useItemDetail(currentItem?.itemId ?? null);
+  const leavingDetail = useItemDetail(leaving?.item.itemId ?? null);
+  const currentDescription = describeItem(currentDetail);
+  const leavingDescription = describeItem(leavingDetail);
   const isSingleDraw = items.length === 1;
   const isFirst = index === 0;
   const isLast = index === items.length - 1;
@@ -178,7 +197,7 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
                 img={currentImage.src}
                 onImageError={currentImage.onError}
                 itemName={currentItem.name}
-                itemDescription=""
+                itemDescription={currentDescription}
                 ButtonText={buttonLabel}
                 onClose={onSkip}
                 onButtonClick={isLast ? onSkip : goNext}
@@ -201,7 +220,7 @@ export default function GachaResult({ items, onSkip }: GachaResultProps) {
                   img={leavingImage.src}
                   onImageError={leavingImage.onError}
                   itemName={leaving.item.name}
-                  itemDescription=""
+                  itemDescription={leavingDescription}
                   ButtonText={leaving.label}
                   onClose={noop}
                   onButtonClick={noop}

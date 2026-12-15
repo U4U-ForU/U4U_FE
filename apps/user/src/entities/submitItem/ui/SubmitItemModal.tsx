@@ -50,7 +50,7 @@ export default function SubmitItemModal({
         />
       </ImageArea>
       <ItemName>{itemName}</ItemName>
-      <ItemDes $hasButton={canCancel}>{itemDescription}</ItemDes>
+      <ItemDes tabIndex={0} $hasButton={canCancel}>{itemDescription}</ItemDes>
       {canCancel && (
         <CancelButton
           text="제출 취소하기"
@@ -70,7 +70,7 @@ const Wrapper = styled.div`
   display: flex;
   width: 287px;
   height: fit-content;
-  max-height: 500px;
+  max-height: 540px;
   padding: 12px 24px 24px;
   flex-direction: column;
   align-items: center;
@@ -138,11 +138,23 @@ const ItemDes = styled.div<{ $hasButton: boolean }>`
   font-style: normal;
   font-weight: 400;
   line-height: 150%;
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
+  max-height: 63px;
   margin-bottom: ${({ $hasButton }) => ($hasButton ? "16px" : "0")};
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-400, #ced4da) transparent;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: var(--color-gray-400, #ced4da);
+  }
 `;
 
 const CancelButton = styled(Button)`

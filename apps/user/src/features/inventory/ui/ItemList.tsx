@@ -3,9 +3,9 @@ import Item from "@/src/entities/item/ui/Item";
 import type { ItemFilter } from "@/src/entities/item/model/types";
 import type { InventoryItemResponse } from "../api/type";
 import {
-  getInventoryItemErrorMessage,
-  useInventoryItem,
-} from "../model/useInventoryItem";
+  getItemDetailErrorMessage,
+  useItemDetail,
+} from "@/src/entities/item/model/useItemDetail";
 import { useItemImage } from "@/src/shared/lib/useItemImage";
 import { useState } from "react";
 import Modal from "@/src/shared/ui/modal/ModalParent";
@@ -71,7 +71,7 @@ interface SelectedItemModalProps {
 
 function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
   const router = useRouter();
-  const { data: detail, isPending, error } = useInventoryItem(item.itemId);
+  const { data: detail, isPending, error } = useItemDetail(item.itemId);
   const image = useItemImage(item.imageUrl);
 
   const isReserved = filter === "예약" || item.availableQuantity === 0;
@@ -81,7 +81,7 @@ function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
   if (isPending) {
     description = "불러오는 중입니다";
   } else if (error && !detail) {
-    description = getInventoryItemErrorMessage(error);
+    description = getItemDetailErrorMessage(error);
   }
 
   const goToTrade = () => {

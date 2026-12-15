@@ -1,10 +1,5 @@
 import { api } from "@/src/shared/api";
-import type {
-  InventoryItemDetailResponse,
-  InventoryItemProps,
-  InventoryItemResponse,
-  InventoryItemsProps,
-} from "./type";
+import type { InventoryItemResponse, InventoryItemsProps } from "./type";
 
 export const getInventoryItems = async ({
   sort,
@@ -16,14 +11,6 @@ export const getInventoryItems = async ({
       keyword,
     },
   });
-
-  return response.data;
-};
-
-export const getInventoryItem = async ({ itemId }: InventoryItemProps) => {
-  const response = await api.get<InventoryItemDetailResponse>(
-    `/api/items/me/${itemId}`,
-  );
 
   return response.data;
 };

@@ -5,15 +5,14 @@ import { getCurrency } from "../api/currency";
 
 export const CURRENCY_QUERY_KEY = ["currency"];
 
-export const useCurrency = () => {
-  const { data } = useQuery({
+export const useCurrencyQuery = () =>
+  useQuery({
     queryKey: CURRENCY_QUERY_KEY,
     queryFn: getCurrency,
     staleTime: Infinity,
   });
 
-  return data ?? 0;
-};
+export const useCurrency = () => useCurrencyQuery().data ?? 0;
 
 // TODO: 출석 API 연동 후 서버 응답으로 교체
 export const useAdjustCurrency = () => {

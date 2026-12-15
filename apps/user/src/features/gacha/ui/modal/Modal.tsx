@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import { Button } from "@u4u/ui";
 import StarWrppaer from "./Star/StarWrppaer";
-import { useCurrency } from "@/src/entities/user/model/useCurrency";
+import { useCurrencyQuery } from "@/src/entities/user/model/useCurrency";
 import {
   GACHA_DRAW_COST,
   type GachaDrawCount,
@@ -18,9 +18,19 @@ export default function GachaModal({
   onCancel,
   onConfirm,
 }: GachaModalProps) {
-  const currency = useCurrency();
+  const { data: currency, isSuccess, isPending } = useCurrencyQuery();
   const drawCost = GACHA_DRAW_COST[drawCount];
-  const hasEnoughStars = currency >= drawCost;
+  const isShort = isSuccess && currency < drawCost;
+
+  const getWarning = () => {
+    if (isPending) return "별 정보를 불러오는 중이에요.";
+    if (!isSuccess) return "별 정보를 불러오지 못했어요.";
+    if (isShort) return `별이 ${drawCost - currency}개 부족해요.`;
+
+    return "";
+  };
+
+  const warning = getWarning();
 
   return (
     <Wrapper>
@@ -32,9 +42,7 @@ export default function GachaModal({
         </TextWrapper>
       </Top>
       <StarWrppaer drawCount={drawCount} />
-      {!hasEnoughStars && (
-        <Warning role="alert">별이 {drawCost - currency}개 부족해요.</Warning>
-      )}
+      {warning && <Warning role="alert">{warning}</Warning>}
       <ButtonWrapper>
         <Button
           text="취소"
@@ -52,7 +60,7 @@ export default function GachaModal({
           borderColor="#DFAFAF"
           boxShadow={false}
           onClick={onConfirm}
-          disabled={!hasEnoughStars}
+          disabled={!isSuccess || isShort}
         />
       </ButtonWrapper>
     </Wrapper>

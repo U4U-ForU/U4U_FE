@@ -8,8 +8,7 @@ export const GACHA_DRAW_COST: Record<GachaDrawCount, number> = {
 };
 
 export interface GachaItem {
-  id: number;
+  itemId: string;
   name: string;
   imageUrl: string;
-  description: string;
 }

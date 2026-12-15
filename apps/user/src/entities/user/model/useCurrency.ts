@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrency } from "../api/currency";
 
-const CURRENCY_QUERY_KEY = ["currency"];
+export const CURRENCY_QUERY_KEY = ["currency"];
 
 export const useCurrency = () => {
   const { data } = useQuery({

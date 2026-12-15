@@ -1,8 +1,11 @@
+"use client";
+
 import styled from "@emotion/styled";
 import { useState } from "react";
 import Modal from "@/src/shared/ui/modal/ModalParent";
 import ItemModal from "@/src/entities/item/ui/ItemModal";
 import GachaItem from "./GachaItem";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 import type { GachaItem as GachaItemType } from "../../model/types";
 
 interface GachaItemListProps {
@@ -11,14 +14,15 @@ interface GachaItemListProps {
 
 export default function GachaItemList({ items }: GachaItemListProps) {
   const [selectedItem, setSelectedItem] = useState<GachaItemType | null>(null);
+  const selectedImage = useItemImage(selectedItem?.imageUrl);
 
   return (
     <>
       <Scroller>
         <ListBox>
-          {items.map((item) => (
+          {items.map((item, index) => (
             <GachaItem
-              key={item.id}
+              key={`${item.itemId}-${index}`}
               itemName={item.name}
               imageUrl={item.imageUrl}
               onClick={() => setSelectedItem(item)}
@@ -36,9 +40,10 @@ export default function GachaItemList({ items }: GachaItemListProps) {
             onClose={() => setSelectedItem(null)}
             onButtonClick={() => setSelectedItem(null)}
             ButtonText="닫기"
-            img={selectedItem.imageUrl}
+            img={selectedImage.src}
+            onImageError={selectedImage.onError}
             itemName={selectedItem.name}
-            itemDescription={selectedItem.description}
+            itemDescription=""
           />
         )}
       </Modal>

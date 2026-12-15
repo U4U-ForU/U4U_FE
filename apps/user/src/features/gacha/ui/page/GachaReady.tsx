@@ -9,10 +9,14 @@ import type { GachaDrawCount } from "@/src/features/gacha/model/types";
 import { useBackTo } from "@u4u/shared";
 
 interface GachaReadyProps {
+  errorMessage?: string;
   onDraw: (drawCount: GachaDrawCount) => void;
 }
 
-export default function GachaReady({ onDraw }: GachaReadyProps) {
+export default function GachaReady({
+  errorMessage,
+  onDraw,
+}: GachaReadyProps) {
   const goBack = useBackTo("/main");
   const currency = useCurrency();
 
@@ -40,7 +44,11 @@ export default function GachaReady({ onDraw }: GachaReadyProps) {
             onClick={() => onDraw(1)}
           />
         </Buttons>
-        <CurrentStar>현재 별 보유 : {currency}</CurrentStar>
+        {errorMessage ? (
+          <ErrorText role="alert">{errorMessage}</ErrorText>
+        ) : (
+          <CurrentStar>현재 별 보유 : {currency}</CurrentStar>
+        )}
       </Bottom>
     </Wrapper>
   );
@@ -63,6 +71,15 @@ const Buttons = styled.div`
   && > button {
     width: 100%;
   }
+`;
+
+const ErrorText = styled.div`
+  color: var(--color-red-600, #f03e3e);
+  text-align: center;
+  font-family: Pretendard;
+  font-size: var(--typo-body-small, 14px);
+  font-weight: 500;
+  line-height: 150%;
 `;
 
 const CurrentStar = styled.div`

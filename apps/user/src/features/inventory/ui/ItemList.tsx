@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 interface ItemListProps {
   items: InventoryItemResponse[];
   filter: ItemFilter;
+  emptyMessage: string;
 }
 
 const getItemCount = (item: InventoryItemResponse, filter: ItemFilter) => {
@@ -23,7 +24,11 @@ const getItemCount = (item: InventoryItemResponse, filter: ItemFilter) => {
   return item.quantity;
 };
 
-export default function ItemList({ items, filter }: ItemListProps) {
+export default function ItemList({
+  items,
+  filter,
+  emptyMessage,
+}: ItemListProps) {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const selectedItem = items.find((item) => item.itemId === selectedItemId);
 
@@ -35,15 +40,19 @@ export default function ItemList({ items, filter }: ItemListProps) {
     <>
       <Scroller>
         <ListBox>
-          {items.map((item) => (
-            <Item
-              key={item.itemId}
-              itemName={item.name}
-              itemCount={getItemCount(item, filter)}
-              imageUrl={item.imageUrl}
-              onClick={() => setSelectedItemId(item.itemId)}
-            />
-          ))}
+          {items.length === 0 ? (
+            <EmptyMessage>{emptyMessage}</EmptyMessage>
+          ) : (
+            items.map((item) => (
+              <Item
+                key={item.itemId}
+                itemName={item.name}
+                itemCount={getItemCount(item, filter)}
+                imageUrl={item.imageUrl}
+                onClick={() => setSelectedItemId(item.itemId)}
+              />
+            ))
+          )}
         </ListBox>
       </Scroller>
 
@@ -118,6 +127,24 @@ const Scroller = styled.div`
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+`;
+
+const EmptyMessage = styled.p`
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  margin: 0;
+  color: var(--color-gray-600, #868e96);
+  text-align: center;
+  white-space: pre-line;
+  font-family: Pretendard;
+  font-size: var(--typo-body-medium, 16px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
 `;
 
 const ListBox = styled.div`

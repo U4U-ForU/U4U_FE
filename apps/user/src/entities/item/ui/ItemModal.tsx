@@ -45,7 +45,7 @@ export default function ItemModal({
         />
       </ImageArea>
       <ItemName>{itemName}</ItemName>
-      <ItemDes $isExpanded={!maker}>{itemDescription}</ItemDes>
+      <ItemDes>{itemDescription}</ItemDes>
       <TradeButton
         text={ButtonText}
         onClick={onButtonClick}
@@ -118,7 +118,7 @@ const ItemName = styled.div`
   text-align: left;
 `;
 
-const ItemDes = styled.div<{ $isExpanded: boolean }>`
+const ItemDes = styled.div`
   margin-bottom: 16px;
   color: var(--color-gray-600, #868e96);
   font-family: Pretendard;
@@ -127,10 +127,22 @@ const ItemDes = styled.div<{ $isExpanded: boolean }>`
   font-weight: 400;
   line-height: 150%;
   align-self: stretch;
-  max-height: ${({ $isExpanded }) =>
-    $isExpanded ? "calc(1.5em * 4)" : "calc(1.5em * 3)"};
+  flex-shrink: 0;
+  height: calc(1.5em * 3);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-400, #ced4da) transparent;
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: var(--color-gray-400, #ced4da);
+  }
 `;
 
 const TradeButton = styled(Button)`

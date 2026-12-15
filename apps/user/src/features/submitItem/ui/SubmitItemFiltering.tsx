@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styled from "@emotion/styled";
 import DropDown from "@/src/shared/ui/DropDown";
 import EmptyList from "@/src/shared/ui/EmptyList";
 import SubmitItemList from "@/src/entities/submitItem/ui/SubmitItemList";
@@ -38,15 +39,35 @@ export default function SubmitItemFiltering({
       <DropDown options={SUBMIT_FILTERS} value={filter} onChange={setFilter} />
       {message ? (
         <EmptyList text={message} />
-      ) : filteredItems.length === 0 ? (
-        <EmptyList text={EMPTY_MESSAGE[filter]} />
       ) : (
-        <SubmitItemList>
-          {filteredItems.map((item) => (
-            <SubmitItemCard key={item.submissionId} item={item} />
-          ))}
+        <SubmitItemList empty={filteredItems.length === 0}>
+          {filteredItems.length === 0 ? (
+            <EmptyMessage>{EMPTY_MESSAGE[filter]}</EmptyMessage>
+          ) : (
+            filteredItems.map((item) => (
+              <SubmitItemCard key={item.submissionId} item={item} />
+            ))
+          )}
         </SubmitItemList>
       )}
     </>
   );
 }
+
+const EmptyMessage = styled.p`
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  margin: 0;
+  color: var(--color-gray-600, #868e96);
+  text-align: center;
+  white-space: pre-line;
+  font-family: Pretendard;
+  font-size: var(--typo-body-medium, 16px);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+`;

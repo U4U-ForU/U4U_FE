@@ -1,13 +1,14 @@
 import DealItemList from "../item/DealItemList";
 import styled from "@emotion/styled";
 import type { ReactNode } from "react";
+import type { DealRoomItem } from "../../model/list/types";
 
 interface RoomDetailProps {
   title: string;
   date: string;
   writer: string;
   text: string;
-  itemCount: number;
+  items: DealRoomItem[];
   commentCount: number;
   menu?: ReactNode;
   children?: ReactNode;
@@ -18,7 +19,7 @@ export default function RoomDetail({
   date,
   writer,
   text,
-  itemCount,
+  items,
   commentCount,
   menu,
   children,
@@ -32,7 +33,7 @@ export default function RoomDetail({
         <InfoDetail>@{writer}</InfoDetail>
       </Info>
       <Text>{text}</Text>
-      <DealItemList itemCount={itemCount} showAll />
+      <DealItemList items={items} showAll />
       <CommentCount>댓글 {commentCount}개</CommentCount>
       {children}
     </Wrapper>

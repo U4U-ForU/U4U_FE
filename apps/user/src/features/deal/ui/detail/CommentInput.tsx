@@ -3,6 +3,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import type { InventoryItem } from "@/src/entities/item/model/types";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
 
 interface CommentInputProps {
   items: InventoryItem[];
@@ -43,7 +44,7 @@ export default function CommentInput({
               $isRemovable={isRemovable}
             >
               <Image
-                src="/tempImg/tempItemImg.png"
+                src={itemImageSrc(item.imageUrl)}
                 width={44}
                 height={44}
                 alt=""

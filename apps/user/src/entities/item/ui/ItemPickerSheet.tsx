@@ -63,6 +63,7 @@ export default function ItemPickerSheet({
             itemCount={
               item.count === undefined ? undefined : getRemainingCount(item)
             }
+            imageUrl={item.imageUrl}
             onClick={() => onSelect(item)}
           />
         ))}

@@ -4,6 +4,7 @@ import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import Header from "@/src/shared/ui/Header";
 import RoomDetail from "@/src/features/deal/ui/detail/RoomDetail";
 import CommentList from "@/src/features/deal/ui/detail/CommentList";
@@ -15,6 +16,14 @@ import Page from "@/src/shared/ui/PageFrame";
 import { MOCK_ROOM_DETAIL } from "@/src/features/deal/model/detail/mockRoomDetail";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
+import { toPlaceholderItems } from "@/src/features/deal/model/list/dealRooms";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
+import {
+  getDeleteTradeErrorMessage,
+  isTradeGoneError,
+  useDeleteTrade,
+} from "@/src/features/deal/model/detail/useDeleteTrade";
+import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
 
 export default function MyDetail() {
   return (
@@ -28,13 +37,25 @@ function MyTradeDetail() {
   const goBack = useBackTo("/trade/list");
   const router = useRouter();
   const searchParams = useSearchParams();
-  const room = MOCK_DEAL_ROOMS.find(
-    ({ id }) => id === Number(searchParams.get("room")),
-  );
+  const tradeId = searchParams.get("room");
+  const room = MOCK_DEAL_ROOMS.find(({ id }) => id === Number(tradeId));
   const title = room?.name ?? MOCK_ROOM_DETAIL.title;
   const comments = MOCK_COMMENTS;
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeletedOpen, setIsDeletedOpen] = useState(false);
+  const [isGoneOpen, setIsGoneOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const {
+    mutate: deleteTrade,
+    isPending: isDeleting,
+    error: deleteError,
+    reset: resetDelete,
+  } = useDeleteTrade();
+
+  const refreshTrades = () => {
+    queryClient.invalidateQueries({ queryKey: MY_TRADES_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
+  };
 
   const deleteComment = () => {};
 
@@ -45,7 +66,11 @@ function MyTradeDetail() {
   return (
     <Page>
       <Global styles={dealBackground} />
-      <Header title="거래 상세" onBackPress={goBack} />
+      <Header
+        title="거래 상세"
+        onBackPress={goBack}
+        isBackDisabled={isDeleting}
+      />
 
       <Content>
         <RoomDetail
@@ -53,7 +78,7 @@ function MyTradeDetail() {
           date={MOCK_ROOM_DETAIL.date}
           writer={room?.nickname ?? MOCK_ROOM_DETAIL.writer}
           text={MOCK_ROOM_DETAIL.text}
-          itemCount={room?.itemCount ?? MOCK_ROOM_DETAIL.itemCount}
+          items={room?.items ?? toPlaceholderItems(MOCK_ROOM_DETAIL.itemCount)}
           commentCount={comments.length}
           menu={
             <PostMenu
@@ -62,7 +87,9 @@ function MyTradeDetail() {
                   `/trade/edittitle?title=${encodeURIComponent(title)}`,
                 )
               }
-              onDelete={() => setIsDeleteOpen(true)}
+              onDelete={
+                tradeId === null ? undefined : () => setIsDeleteOpen(true)
+              }
             />
           }
         >
@@ -83,10 +110,31 @@ function MyTradeDetail() {
         text2="삭제한 글은 복구할 수 없습니다."
         type="warn"
         isOpen={isDeleteOpen}
-        onCancel={() => setIsDeleteOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isDeleting}
+        errorMessage={
+          deleteError ? getDeleteTradeErrorMessage(deleteError) : ""
+        }
+        onCancel={() => {
+          resetDelete();
           setIsDeleteOpen(false);
-          setIsDeletedOpen(true);
+        }}
+        onConfirm={() => {
+          if (tradeId === null) return;
+
+          deleteTrade(tradeId, {
+            onSuccess: () => {
+              refreshTrades();
+              setIsDeleteOpen(false);
+              setIsDeletedOpen(true);
+            },
+            onError: (deleteFailure) => {
+              if (!isTradeGoneError(deleteFailure)) return;
+
+              refreshTrades();
+              setIsDeleteOpen(false);
+              setIsGoneOpen(true);
+            },
+          });
         }}
       />
 
@@ -94,6 +142,13 @@ function MyTradeDetail() {
         isOpen={isDeletedOpen}
         title="삭제되었습니다"
         text="거래 글이 사라졌어요"
+        onDone={() => router.push("/trade/list")}
+      />
+
+      <ResultModal
+        isOpen={isGoneOpen}
+        title="이미 처리된 글이에요"
+        text="거래 목록으로 돌아갑니다"
         onDone={() => router.push("/trade/list")}
       />
     </Page>

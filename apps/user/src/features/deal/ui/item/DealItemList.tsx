@@ -1,9 +1,10 @@
 import styled from "@emotion/styled";
 import { css } from "@emotion/react";
 import DealItem from "./DealItem";
+import type { DealRoomItem } from "../../model/list/types";
 
 interface DealItemListProps {
-  itemCount: number;
+  items: DealRoomItem[];
   showAll?: boolean;
   itemSize?: number;
 }
@@ -11,20 +12,33 @@ interface DealItemListProps {
 const VISIBLE_ITEM_COUNT = 5;
 const DEFAULT_ITEM_SIZE = 50;
 
+const toSlots = (items: DealRoomItem[]) =>
+  items.flatMap(({ itemId, name, imageUrl, quantity }) =>
+    Array.from({ length: quantity }, (_, index) => ({
+      key: `${itemId}-${index}`,
+      name,
+      imageUrl,
+    })),
+  );
+
 export default function DealItemList({
-  itemCount,
+  items,
   showAll = false,
   itemSize = DEFAULT_ITEM_SIZE,
 }: DealItemListProps) {
-  const visibleCount = showAll
-    ? itemCount
-    : Math.min(itemCount, VISIBLE_ITEM_COUNT);
-  const hiddenCount = itemCount - visibleCount;
+  const slots = toSlots(items);
+  const visibleSlots = showAll ? slots : slots.slice(0, VISIBLE_ITEM_COUNT);
+  const hiddenCount = slots.length - visibleSlots.length;
 
   return (
     <ListBox $showAll={showAll} $itemSize={itemSize}>
-      {Array.from({ length: visibleCount }, (_, index) => (
-        <DealItem key={index} size={itemSize} />
+      {visibleSlots.map((slot) => (
+        <DealItem
+          key={slot.key}
+          size={itemSize}
+          name={slot.name}
+          imageUrl={slot.imageUrl}
+        />
       ))}
       {hiddenCount > 0 && <MoreCount>+{hiddenCount}</MoreCount>}
     </ListBox>

@@ -3,6 +3,7 @@
 import styled from "@emotion/styled";
 import { useState } from "react";
 import DealItemList from "../item/DealItemList";
+import { toPlaceholderItems } from "../../model/list/dealRooms";
 import Modal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { Button } from "@u4u/ui";
@@ -37,7 +38,11 @@ export default function Comment({
           </Delete>
         )}
       </Top>
-      <DealItemList itemCount={itemCount} showAll itemSize={44} />
+      <DealItemList
+        items={toPlaceholderItems(itemCount)}
+        showAll
+        itemSize={44}
+      />
       {onAccept && (
         <AcceptButton
           text="거래 수락하기"

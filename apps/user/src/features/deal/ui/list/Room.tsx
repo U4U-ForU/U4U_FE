@@ -1,10 +1,11 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import DealItemList from "../item/DealItemList";
+import type { DealRoomItem } from "../../model/list/types";
 
 interface RoomProps {
   name: string;
-  itemCount: number;
+  items: DealRoomItem[];
   commentCount: number;
   nickname: string;
   onClick: () => void;
@@ -12,7 +13,7 @@ interface RoomProps {
 
 export default function Room({
   name,
-  itemCount,
+  items,
   commentCount,
   nickname,
   onClick,
@@ -25,7 +26,7 @@ export default function Room({
           <Image src="/img/Gacha/arrow.svg" width={10} height={10} alt="" />
         </MoveButton>
       </Top>
-      <DealItemList itemCount={itemCount} />
+      <DealItemList items={items} />
       <Bottom>
         <Comment>댓글 {commentCount}</Comment>
         <NickName>{nickname}</NickName>

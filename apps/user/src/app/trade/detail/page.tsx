@@ -19,6 +19,7 @@ import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import { MOCK_ROOM_DETAIL } from "@/src/features/deal/model/detail/mockRoomDetail";
 import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
+import { toPlaceholderItems } from "@/src/features/deal/model/list/dealRooms";
 
 const MAX_SELECTED_ITEMS = 10;
 
@@ -86,7 +87,7 @@ function TradeDetail() {
           date={MOCK_ROOM_DETAIL.date}
           writer={room?.nickname ?? MOCK_ROOM_DETAIL.writer}
           text={MOCK_ROOM_DETAIL.text}
-          itemCount={room?.itemCount ?? MOCK_ROOM_DETAIL.itemCount}
+          items={room?.items ?? toPlaceholderItems(MOCK_ROOM_DETAIL.itemCount)}
           commentCount={comments.length}
         >
           {isProposing && !isSheetExpanded && (

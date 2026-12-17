@@ -1,6 +1,7 @@
 import { api } from "@/src/shared/api";
 import type {
   CreateTradeRequestProps,
+  DeleteTradeResponseProps,
   TradeResponseProps,
   TradeSummaryResponseProps,
 } from "./type";
@@ -20,6 +21,22 @@ export const createTrade = async ({
 export const getMyTrades = async () => {
   const response = await api.get<TradeSummaryResponseProps[]>(
     `/api/trades/me`,
+  );
+
+  return response.data;
+};
+
+export const getMyCommentedTrades = async () => {
+  const response = await api.get<TradeSummaryResponseProps[]>(
+    `/api/trades/comments/me`,
+  );
+
+  return response.data;
+};
+
+export const deleteTrade = async (tradeId: string) => {
+  const response = await api.delete<DeleteTradeResponseProps>(
+    `/api/trades/${tradeId}`,
   );
 
   return response.data;

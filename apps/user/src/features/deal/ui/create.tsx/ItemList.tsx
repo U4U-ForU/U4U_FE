@@ -3,6 +3,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import type { InventoryItem } from "@/src/entities/item/model/types";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
 
 interface ItemListProps {
   items: InventoryItem[];
@@ -37,7 +38,12 @@ export default function ItemList({
           }
           $isRemovable={isSheetOpen}
         >
-          <Image src="/tempImg/tempItemImg.png" width={50} height={50} alt="" />
+          <Image
+            src={itemImageSrc(item.imageUrl)}
+            width={50}
+            height={50}
+            alt=""
+          />
         </SelectedItem>
       ))}
       {items.length < maxCount && (

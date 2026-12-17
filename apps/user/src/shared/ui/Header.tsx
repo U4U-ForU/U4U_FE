@@ -4,11 +4,13 @@ import Image from "next/image";
 interface ProfileHeaderProps {
   title: string;
   onBackPress: () => void;
+  isBackDisabled?: boolean;
 }
 
 export default function ProfileHeader({
   title,
   onBackPress,
+  isBackDisabled = false,
 }: ProfileHeaderProps) {
   const backIcon = (
     <Image src={"/backicon/arrow.png"} width={24} height={24} alt="뒤로가기" />
@@ -17,7 +19,12 @@ export default function ProfileHeader({
   return (
     <Top>
       {onBackPress ? (
-        <BackButton type="button" aria-label="뒤로가기" onClick={onBackPress}>
+        <BackButton
+          type="button"
+          aria-label="뒤로가기"
+          onClick={onBackPress}
+          disabled={isBackDisabled}
+        >
           {backIcon}
         </BackButton>
       ) : (
@@ -35,6 +42,11 @@ const BackButton = styled.button`
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--pink-p3, #dfafaf);

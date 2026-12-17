@@ -34,3 +34,8 @@ export interface TradeSummaryResponseProps {
   commentCount: number;
   createdAt: string;
 }
+
+export interface DeleteTradeResponseProps {
+  tradeId: string;
+  deletedAt: string;
+}

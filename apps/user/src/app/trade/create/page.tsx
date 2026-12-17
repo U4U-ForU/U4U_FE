@@ -38,6 +38,7 @@ const toPickerItems = (items: InventoryItemResponse[]): InventoryItem[] =>
     id: item.itemId,
     name: item.name,
     count: item.availableQuantity,
+    imageUrl: item.imageUrl,
   }));
 
 export default function Detail() {

@@ -20,7 +20,7 @@ const MoreIcon = () => (
 
 interface PostMenuProps {
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }
 
 export default function PostMenu({ onEdit, onDelete }: PostMenuProps) {
@@ -75,17 +75,19 @@ export default function PostMenu({ onEdit, onDelete }: PostMenuProps) {
           >
             제목 수정
           </Item>
-          <Item
-            type="button"
-            role="menuitem"
-            $isDanger
-            onClick={() => {
-              setIsOpen(false);
-              onDelete();
-            }}
-          >
-            글 삭제
-          </Item>
+          {onDelete && (
+            <Item
+              type="button"
+              role="menuitem"
+              $isDanger
+              onClick={() => {
+                setIsOpen(false);
+                onDelete();
+              }}
+            >
+              글 삭제
+            </Item>
+          )}
         </List>
       )}
     </Wrapper>

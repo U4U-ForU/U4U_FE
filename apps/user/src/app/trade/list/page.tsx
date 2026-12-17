@@ -4,11 +4,14 @@ import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import DealList from "@/src/features/deal";
-import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
 import {
   getMyTradesErrorMessage,
   useMyTrades,
 } from "@/src/features/deal/model/list/useMyTrades";
+import {
+  getMyCommentedTradesErrorMessage,
+  useMyCommentedTrades,
+} from "@/src/features/deal/model/list/useMyCommentedTrades";
 import ListError from "@/src/shared/ui/ListError";
 import { Button } from "@u4u/ui";
 import { useBackTo } from "@u4u/shared";
@@ -33,11 +36,16 @@ function TradeList() {
       : "/main",
   );
   const router = useRouter();
-  const { data: myRooms, isFetching, error, refetch } = useMyTrades();
-  const rooms = [
-    ...(myRooms ?? []),
-    ...MOCK_DEAL_ROOMS.filter((room) => room.status !== "내 글"),
-  ];
+  const myTrades = useMyTrades();
+  const commentedTrades = useMyCommentedTrades();
+  const myRooms = myTrades.data ?? [];
+  const myRoomIds = new Set(myRooms.map(({ id }) => id));
+  const commentedRooms = (commentedTrades.data ?? []).filter(
+    ({ id }) => !myRoomIds.has(id),
+  );
+  const rooms = [...myRooms, ...commentedRooms].sort((a, b) =>
+    a.createdAt < b.createdAt ? 1 : -1,
+  );
 
   return (
     <Page>
@@ -46,16 +54,25 @@ function TradeList() {
 
       <DealList
         rooms={rooms}
-        errorView={
-          error && (
+        isLoading={myTrades.isPending || commentedTrades.isPending}
+        errorViews={{
+          "내 글": myTrades.error && (
             <ListError
-              message={getMyTradesErrorMessage(error)}
-              isRetrying={isFetching}
-              onRetry={() => refetch()}
+              message={getMyTradesErrorMessage(myTrades.error)}
+              isRetrying={myTrades.isFetching}
+              onRetry={() => myTrades.refetch()}
               inline
             />
-          )
-        }
+          ),
+          "내 댓글": commentedTrades.error && (
+            <ListError
+              message={getMyCommentedTradesErrorMessage(commentedTrades.error)}
+              isRetrying={commentedTrades.isFetching}
+              onRetry={() => commentedTrades.refetch()}
+              inline
+            />
+          ),
+        }}
       />
       <CreateButton
         text="거래 생성"

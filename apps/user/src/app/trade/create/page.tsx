@@ -3,11 +3,22 @@
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemList from "@/src/features/deal/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
+import {
+  INVENTORY_QUERY_KEY,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
+import type { InventoryItemResponse } from "@/src/features/inventory/api/type";
+import { toTradeItems } from "@/src/features/deal/model/create/tradeItems";
+import {
+  getCreateTradeErrorMessage,
+  useCreateTrade,
+} from "@/src/features/deal/model/create/useCreateTrade";
 import { Button } from "@u4u/ui";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";
@@ -19,6 +30,14 @@ import ResultModal from "@/src/shared/ui/modal/ResultModal";
 const MAX_SELECTED_ITEMS = 10;
 const MAX_ROOM_NAME_LENGTH = 30;
 
+const toPickerItems = (items: InventoryItemResponse[]): InventoryItem[] =>
+  items.map((item) => ({
+    id: item.itemId,
+    name: item.name,
+    count: item.availableQuantity,
+    status: item.reservedQuantity > 0 ? "예약" : "보유",
+  }));
+
 export default function Detail() {
   const goBack = useSafeBack();
   const router = useRouter();
@@ -28,6 +47,14 @@ export default function Detail() {
   const [roomName, setRoomName] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCreatedOpen, setIsCreatedOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: inventoryItems } = useInventory();
+  const { mutate: createTrade, isPending, error, reset } = useCreateTrade();
+
+  const pickerItems = useMemo(
+    () => (inventoryItems ? toPickerItems(inventoryItems) : []),
+    [inventoryItems],
+  );
 
   const canCreate = roomName.trim() !== "" && selectedItems.length > 0;
 
@@ -69,13 +96,14 @@ export default function Detail() {
         onSelect={addItem}
         selectedItems={selectedItems}
         onExpandedChange={setIsSheetExpanded}
+        items={pickerItems}
       />
 
       <ButtonArea $offsetDvh={buttonOffset} $isHidden={isSheetExpanded}>
         <Button
           text="거래 생성하기"
           onClick={() => setIsConfirmOpen(true)}
-          disabled={!canCreate}
+          disabled={!canCreate || isPending}
           fontColor={canCreate ? "white" : "#B3AEAF"}
           backgroundColor={canCreate ? "#FFD0D0" : "#E0DDDD"}
           borderColor={canCreate ? "#DFAFAF" : "white"}
@@ -90,10 +118,30 @@ export default function Detail() {
         text="생성 후에는 등록한 아이템을"
         text2="바꿀 수 없습니다."
         confirmText="생성"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isPending}
+        errorMessage={error ? getCreateTradeErrorMessage(error) : ""}
+        onCancel={() => {
+          reset();
           setIsConfirmOpen(false);
-          setIsCreatedOpen(true);
+        }}
+        onConfirm={() => {
+          if (!canCreate) return;
+
+          createTrade(
+            {
+              title: roomName.trim(),
+              items: toTradeItems(selectedItems),
+            },
+            {
+              onSuccess: () => {
+                queryClient.invalidateQueries({
+                  queryKey: INVENTORY_QUERY_KEY,
+                });
+                setIsConfirmOpen(false);
+                setIsCreatedOpen(true);
+              },
+            },
+          );
         }}
       />
 

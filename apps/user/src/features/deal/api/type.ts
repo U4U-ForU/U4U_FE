@@ -1,0 +1,26 @@
+export interface TradeItemRequestProps {
+  itemId: string;
+  quantity: number;
+}
+
+export interface CreateTradeRequestProps {
+  title: string;
+  items: TradeItemRequestProps[];
+}
+
+export interface TradeItemResponseProps {
+  itemId: string;
+  name: string;
+  imageUrl: string;
+  quantity: number;
+}
+
+export interface TradeResponseProps {
+  tradeId: string;
+  title: string;
+  authorLoginId: string;
+  authorNickname: string;
+  items: TradeItemResponseProps[];
+  comments: unknown[];
+  createdAt: string;
+}

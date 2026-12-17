@@ -5,6 +5,11 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import DealList from "@/src/features/deal";
 import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
+import {
+  getMyTradesErrorMessage,
+  useMyTrades,
+} from "@/src/features/deal/model/list/useMyTrades";
+import ListError from "@/src/shared/ui/ListError";
 import { Button } from "@u4u/ui";
 import { useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
@@ -28,12 +33,30 @@ function TradeList() {
       : "/main",
   );
   const router = useRouter();
+  const { data: myRooms, isFetching, error, refetch } = useMyTrades();
+  const rooms = [
+    ...(myRooms ?? []),
+    ...MOCK_DEAL_ROOMS.filter((room) => room.status !== "내 글"),
+  ];
+
   return (
     <Page>
       <Global styles={dealBackground} />
       <Header title="거래 목록" onBackPress={goBack} />
 
-      <DealList rooms={MOCK_DEAL_ROOMS} />
+      <DealList
+        rooms={rooms}
+        errorView={
+          error && (
+            <ListError
+              message={getMyTradesErrorMessage(error)}
+              isRetrying={isFetching}
+              onRetry={() => refetch()}
+              inline
+            />
+          )
+        }
+      />
       <CreateButton
         text="거래 생성"
         onClick={() => router.push("/trade/create")}

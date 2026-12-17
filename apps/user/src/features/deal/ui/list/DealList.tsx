@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import styled from "@emotion/styled";
 import FilterBoxList from "./FilterBoxList";
@@ -16,9 +16,10 @@ const EMPTY_MESSAGE: Record<DealFilter, string> = {
 
 interface DealListProps {
   rooms: DealRoom[];
+  errorView?: ReactNode;
 }
 
-export default function DealList({ rooms }: DealListProps) {
+export default function DealList({ rooms, errorView }: DealListProps) {
   const router = useRouter();
   const [filter, setFilter] = useState<DealFilter>("전체");
 
@@ -28,6 +29,7 @@ export default function DealList({ rooms }: DealListProps) {
   return (
     <>
       <FilterBoxList value={filter} onChange={setFilter} />
+      {filter !== "내 댓글" && errorView}
       {filteredRooms.length === 0 ? (
         <EmptyList text={EMPTY_MESSAGE[filter]} />
       ) : (

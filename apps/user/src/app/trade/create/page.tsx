@@ -14,6 +14,7 @@ import {
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
 import type { InventoryItemResponse } from "@/src/features/inventory/api/type";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
 import { toTradeItems } from "@/src/features/deal/model/create/tradeItems";
 import {
   getCreateTradeErrorMessage,
@@ -136,6 +137,9 @@ export default function Detail() {
               onSuccess: () => {
                 queryClient.invalidateQueries({
                   queryKey: INVENTORY_QUERY_KEY,
+                });
+                queryClient.invalidateQueries({
+                  queryKey: MY_TRADES_QUERY_KEY,
                 });
                 setIsConfirmOpen(false);
                 setIsCreatedOpen(true);

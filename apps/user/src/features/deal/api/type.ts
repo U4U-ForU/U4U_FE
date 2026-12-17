@@ -24,3 +24,13 @@ export interface TradeResponseProps {
   comments: unknown[];
   createdAt: string;
 }
+
+export interface TradeSummaryResponseProps {
+  tradeId: string;
+  title: string;
+  authorLoginId: string;
+  authorNickname: string;
+  items: TradeItemResponseProps[];
+  commentCount: number;
+  createdAt: string;
+}

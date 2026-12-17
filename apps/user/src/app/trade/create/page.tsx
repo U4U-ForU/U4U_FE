@@ -10,6 +10,7 @@ import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemList from "@/src/features/deal/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import {
+  getInventoryErrorMessage,
   INVENTORY_QUERY_KEY,
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
@@ -27,6 +28,7 @@ import PageFrame from "@/src/shared/ui/PageFrame";
 import TitleInput from "@/src/shared/ui/TitleInput";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
+import ListError from "@/src/shared/ui/ListError";
 
 const MAX_SELECTED_ITEMS = 10;
 const MAX_ROOM_NAME_LENGTH = 30;
@@ -36,7 +38,6 @@ const toPickerItems = (items: InventoryItemResponse[]): InventoryItem[] =>
     id: item.itemId,
     name: item.name,
     count: item.availableQuantity,
-    status: item.reservedQuantity > 0 ? "예약" : "보유",
   }));
 
 export default function Detail() {
@@ -49,7 +50,12 @@ export default function Detail() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCreatedOpen, setIsCreatedOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { data: inventoryItems } = useInventory();
+  const {
+    data: inventoryItems,
+    isFetching: isInventoryFetching,
+    error: inventoryError,
+    refetch: refetchInventory,
+  } = useInventory();
   const { mutate: createTrade, isPending, error, reset } = useCreateTrade();
 
   const pickerItems = useMemo(
@@ -98,6 +104,16 @@ export default function Detail() {
         selectedItems={selectedItems}
         onExpandedChange={setIsSheetExpanded}
         items={pickerItems}
+        errorView={
+          inventoryError && (
+            <ListError
+              message={getInventoryErrorMessage(inventoryError)}
+              isRetrying={isInventoryFetching}
+              onRetry={() => refetchInventory()}
+              inline
+            />
+          )
+        }
       />
 
       <ButtonArea $offsetDvh={buttonOffset} $isHidden={isSheetExpanded}>

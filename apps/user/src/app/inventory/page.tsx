@@ -13,7 +13,7 @@ import {
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
 import EmptyList from "@/src/shared/ui/EmptyList";
-import InventoryError from "@/src/features/inventory/ui/InventoryError";
+import ListError from "@/src/shared/ui/ListError";
 
 export default function Inventory() {
   return (
@@ -31,7 +31,7 @@ function InventoryPage() {
   const { data: items, isPending, isFetching, error, refetch } =
     useInventory();
   const errorView = error && (
-    <InventoryError
+    <ListError
       message={getInventoryErrorMessage(error)}
       isRetrying={isFetching}
       onRetry={() => refetch()}

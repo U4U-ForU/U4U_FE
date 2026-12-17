@@ -6,6 +6,7 @@ import Item from "@/src/entities/item/ui/Item";
 import { MOCK_ITEMS } from "@/src/entities/item/model/mockItems";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 interface ItemPickerSheetProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface ItemPickerSheetProps {
   selectedItems: InventoryItem[];
   onExpandedChange?: (isExpanded: boolean) => void;
   items?: InventoryItem[];
+  errorView?: ReactNode;
 }
 
 export default function ItemPickerSheet({
@@ -23,6 +25,7 @@ export default function ItemPickerSheet({
   selectedItems,
   onExpandedChange,
   items = MOCK_ITEMS,
+  errorView,
 }: ItemPickerSheetProps) {
   const pickedCountById = selectedItems.reduce<Record<string, number>>(
     (acc, item) => ({ ...acc, [item.id]: (acc[item.id] ?? 0) + 1 }),
@@ -51,6 +54,7 @@ export default function ItemPickerSheet({
           />
         </CloseButton>
       </Top>
+      {errorView}
       <ListBox>
         {availableItems.map((item) => (
           <Item

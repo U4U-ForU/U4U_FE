@@ -13,7 +13,7 @@ export const getMyTradesErrorMessage = createErrorMessage({
     429: TOO_MANY_REQUESTS_MESSAGE,
   },
   preferServerMessage: true,
-  fallback: "내 거래 목록을 불러오지 못했습니다.",
+  fallback: "내 거래 목록을 불러올 수 없습니다.",
 });
 
 const toDealRooms = (trades: TradeSummaryResponseProps[]): DealRoom[] =>

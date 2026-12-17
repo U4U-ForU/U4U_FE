@@ -8,7 +8,7 @@ export interface InventoryItem {
   id: number | string;
   name: string;
   count?: number;
-  status: ItemStatus;
+  status?: ItemStatus;
   maker?: string;
   description?: string;
 }

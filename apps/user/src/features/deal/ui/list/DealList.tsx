@@ -25,13 +25,14 @@ export default function DealList({ rooms, errorView }: DealListProps) {
 
   const filteredRooms =
     filter === "전체" ? rooms : rooms.filter((room) => room.status === filter);
+  const showError = filter !== "내 댓글" && Boolean(errorView);
 
   return (
     <>
       <FilterBoxList value={filter} onChange={setFilter} />
-      {filter !== "내 댓글" && errorView}
+      {showError && errorView}
       {filteredRooms.length === 0 ? (
-        <EmptyList text={EMPTY_MESSAGE[filter]} />
+        !showError && <EmptyList text={EMPTY_MESSAGE[filter]} />
       ) : (
         <RoomList>
           {filteredRooms.map((room) => (

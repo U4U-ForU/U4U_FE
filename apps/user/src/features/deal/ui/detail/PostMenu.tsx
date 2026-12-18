@@ -19,7 +19,7 @@ const MoreIcon = () => (
 );
 
 interface PostMenuProps {
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete?: () => void;
 }
 
@@ -51,6 +51,8 @@ export default function PostMenu({ onEdit, onDelete }: PostMenuProps) {
     };
   }, [isOpen]);
 
+  if (!onEdit && !onDelete) return null;
+
   return (
     <Wrapper ref={wrapperRef}>
       <Trigger
@@ -65,16 +67,18 @@ export default function PostMenu({ onEdit, onDelete }: PostMenuProps) {
 
       {isOpen && (
         <List role="menu">
-          <Item
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setIsOpen(false);
-              onEdit();
-            }}
-          >
-            제목 수정
-          </Item>
+          {onEdit && (
+            <Item
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                onEdit();
+              }}
+            >
+              제목 수정
+            </Item>
+          )}
           {onDelete && (
             <Item
               type="button"

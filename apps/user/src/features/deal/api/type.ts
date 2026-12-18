@@ -39,3 +39,8 @@ export interface DeleteTradeResponseProps {
   tradeId: string;
   deletedAt: string;
 }
+
+export interface UpdateTradeTitleRequestProps {
+  tradeId: string;
+  title: string;
+}

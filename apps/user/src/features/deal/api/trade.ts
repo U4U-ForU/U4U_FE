@@ -4,6 +4,7 @@ import type {
   DeleteTradeResponseProps,
   TradeResponseProps,
   TradeSummaryResponseProps,
+  UpdateTradeTitleRequestProps,
 } from "./type";
 
 export const createTrade = async ({
@@ -37,6 +38,18 @@ export const getMyCommentedTrades = async () => {
 export const deleteTrade = async (tradeId: string) => {
   const response = await api.delete<DeleteTradeResponseProps>(
     `/api/trades/${tradeId}`,
+  );
+
+  return response.data;
+};
+
+export const updateTradeTitle = async ({
+  tradeId,
+  title,
+}: UpdateTradeTitleRequestProps) => {
+  const response = await api.patch<TradeResponseProps>(
+    `/api/trades/${tradeId}/title`,
+    { title },
   );
 
   return response.data;

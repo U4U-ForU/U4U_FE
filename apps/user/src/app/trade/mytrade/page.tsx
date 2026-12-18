@@ -20,9 +20,9 @@ import { toPlaceholderItems } from "@/src/features/deal/model/list/dealRooms";
 import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
 import {
   getDeleteTradeErrorMessage,
-  isTradeGoneError,
   useDeleteTrade,
 } from "@/src/features/deal/model/detail/useDeleteTrade";
+import { isTradeGoneError } from "@/src/features/deal/model/detail/tradeGone";
 import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
 
 export default function MyDetail() {
@@ -82,10 +82,13 @@ function MyTradeDetail() {
           commentCount={comments.length}
           menu={
             <PostMenu
-              onEdit={() =>
-                router.push(
-                  `/trade/edittitle?title=${encodeURIComponent(title)}`,
-                )
+              onEdit={
+                tradeId === null
+                  ? undefined
+                  : () =>
+                      router.push(
+                        `/trade/edittitle?room=${tradeId}&title=${encodeURIComponent(title)}`,
+                      )
               }
               onDelete={
                 tradeId === null ? undefined : () => setIsDeleteOpen(true)

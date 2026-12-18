@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 import { deleteTrade } from "../../api/trade";
 
@@ -15,10 +14,5 @@ export const getDeleteTradeErrorMessage = createErrorMessage({
   preferServerMessage: true,
   fallback: "거래 게시물 삭제에 실패했습니다. 잠시 후 다시 시도해주세요.",
 });
-
-const GONE_STATUSES = [404, 409];
-
-export const isTradeGoneError = (error: unknown) =>
-  isAxiosError(error) && GONE_STATUSES.includes(error.response?.status ?? 0);
 
 export const useDeleteTrade = () => useMutation({ mutationFn: deleteTrade });

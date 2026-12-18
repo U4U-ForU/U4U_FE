@@ -5,12 +5,20 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@u4u/ui";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import TitleInput from "@/src/shared/ui/TitleInput";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
+import ResultModal from "@/src/shared/ui/modal/ResultModal";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
+import { isTradeGoneError } from "@/src/features/deal/model/detail/tradeGone";
+import {
+  getUpdateTradeTitleErrorMessage,
+  useUpdateTradeTitle,
+} from "@/src/features/deal/model/detail/useUpdateTradeTitle";
 
 const MAX_ROOM_NAME_LENGTH = 30;
 
@@ -26,16 +34,29 @@ function EditTitle() {
   const goBack = useSafeBack();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const tradeId = searchParams.get("room");
   const [title, setTitle] = useState(searchParams.get("title") ?? "");
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isGoneOpen, setIsGoneOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const {
+    mutate: updateTitle,
+    isPending: isUpdating,
+    error: updateError,
+    reset: resetUpdate,
+  } = useUpdateTradeTitle();
 
-  const canEdit = title.trim() !== "";
+  const canEdit = title.trim() !== "" && tradeId !== null;
 
   return (
     <Page>
       <Global styles={dealBackground} />
-      <Header title="거래 제목 수정" onBackPress={goBack} />
+      <Header
+        title="거래 제목 수정"
+        onBackPress={goBack}
+        isBackDisabled={isUpdating}
+      />
 
       <Content>
         <TitleInput
@@ -66,11 +87,46 @@ function EditTitle() {
         text="수정한 제목은 거래 목록에도"
         text2="그대로 반영됩니다."
         confirmText="수정"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isUpdating}
+        errorMessage={
+          updateError ? getUpdateTradeTitleErrorMessage(updateError) : ""
+        }
+        onCancel={() => {
+          resetUpdate();
           setIsConfirmOpen(false);
-          router.push("/trade/mytrade");
         }}
+        onConfirm={() => {
+          if (tradeId === null) return;
+
+          updateTitle(
+            { tradeId, title: title.trim() },
+            {
+              onSuccess: () => {
+                queryClient.invalidateQueries({
+                  queryKey: MY_TRADES_QUERY_KEY,
+                });
+                setIsConfirmOpen(false);
+                router.push(`/trade/mytrade?room=${tradeId}`);
+              },
+              onError: (updateFailure) => {
+                if (!isTradeGoneError(updateFailure)) return;
+
+                queryClient.invalidateQueries({
+                  queryKey: MY_TRADES_QUERY_KEY,
+                });
+                setIsConfirmOpen(false);
+                setIsGoneOpen(true);
+              },
+            },
+          );
+        }}
+      />
+
+      <ResultModal
+        isOpen={isGoneOpen}
+        title="이미 처리된 글이에요"
+        text="거래 목록으로 돌아갑니다"
+        onDone={() => router.push("/trade/list")}
       />
     </Page>
   );

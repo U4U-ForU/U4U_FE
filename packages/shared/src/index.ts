@@ -13,11 +13,13 @@ export { formatDate } from "./lib/formatDate";
 export { markReplace, previousPath, recordEntry } from "./lib/navStack";
 export {
   getAccessToken,
+  getLoginId,
   getRefreshToken,
   getRole,
   getSessionGeneration,
   hasSession,
   removeTokens,
+  saveLoginId,
   saveTokens,
   subscribeTokenChange,
   type Tokens,

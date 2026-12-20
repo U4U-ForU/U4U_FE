@@ -50,10 +50,10 @@ const Bottom = styled.div`
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  color: var(--gray-700, #504a4c);
 `;
 
 const NickName = styled.div`
-  color: var(--gray-700, #504a4c);
   text-align: center;
 
   /* body/body-small */
@@ -62,10 +62,10 @@ const NickName = styled.div`
   font-style: normal;
   font-weight: 400;
   line-height: 150%; /* 21px */
+  color: var(--gray-700, #504a4c);
 `;
 
 const Comment = styled.div`
-  color: var(--gray-700, #504a4c);
   text-align: center;
 
   /* body/body-small */
@@ -74,6 +74,7 @@ const Comment = styled.div`
   font-style: normal;
   font-weight: 400;
   line-height: 150%; /* 21px */
+  color: var(--gray-700, #504a4c);
 `;
 
 const Top = styled.div`

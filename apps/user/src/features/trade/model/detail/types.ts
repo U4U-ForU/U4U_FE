@@ -1,6 +1,8 @@
+import type { DealRoomItem } from "../list/types";
+
 export interface DealComment {
-  id: number;
+  id: number | string;
   nickname: string;
-  itemCount: number;
+  items: DealRoomItem[];
   isMine: boolean;
 }

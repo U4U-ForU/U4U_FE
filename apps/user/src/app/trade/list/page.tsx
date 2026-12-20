@@ -12,11 +12,16 @@ import {
   getMyCommentedTradesErrorMessage,
   useMyCommentedTrades,
 } from "@/src/features/trade/model/list/useMyCommentedTrades";
+import {
+  getTradesErrorMessage,
+  useTrades,
+} from "@/src/features/trade/model/list/useTrades";
+import type { DealStatus } from "@/src/features/trade/model/list/types";
 import ListError from "@/src/shared/ui/ListError";
 import { Button } from "@u4u/ui";
-import { useBackTo } from "@u4u/shared";
+import { getLoginId, useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function List() {
@@ -36,15 +41,20 @@ function TradeList() {
       : "/main",
   );
   const router = useRouter();
+  const trades = useTrades();
   const myTrades = useMyTrades();
   const commentedTrades = useMyCommentedTrades();
-  const myRooms = myTrades.data ?? [];
-  const myRoomIds = new Set(myRooms.map(({ id }) => id));
-  const commentedRooms = (commentedTrades.data ?? []).filter(
-    ({ id }) => !myRoomIds.has(id),
-  );
-  const rooms = [...myRooms, ...commentedRooms].sort((a, b) =>
-    a.createdAt < b.createdAt ? 1 : -1,
+
+  const myLoginId = getLoginId();
+
+  const allRooms = useMemo(
+    () =>
+      (trades.data ?? []).map((room) =>
+        room.authorLoginId === myLoginId
+          ? { ...room, status: "내 글" as DealStatus }
+          : room,
+      ),
+    [trades.data, myLoginId],
   );
 
   return (
@@ -53,9 +63,25 @@ function TradeList() {
       <Header title="거래 목록" onBackPress={goBack} />
 
       <DealList
-        rooms={rooms}
-        isLoading={myTrades.isPending || commentedTrades.isPending}
+        roomsByFilter={{
+          전체: allRooms,
+          "내 글": myTrades.data ?? [],
+          "내 댓글": commentedTrades.data ?? [],
+        }}
+        loadingFilters={{
+          전체: trades.isPending,
+          "내 글": myTrades.isPending,
+          "내 댓글": commentedTrades.isPending,
+        }}
         errorViews={{
+          전체: trades.error && (
+            <ListError
+              message={getTradesErrorMessage(trades.error)}
+              isRetrying={trades.isFetching}
+              onRetry={() => trades.refetch()}
+              inline
+            />
+          ),
           "내 글": myTrades.error && (
             <ListError
               message={getMyTradesErrorMessage(myTrades.error)}

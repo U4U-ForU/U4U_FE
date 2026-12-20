@@ -15,13 +15,21 @@ export interface TradeItemResponseProps {
   quantity: number;
 }
 
+export interface TradeCommentSummaryProps {
+  commentId: string;
+  authorLoginId: string;
+  authorNickname: string;
+  items: TradeItemResponseProps[];
+  createdAt: string;
+}
+
 export interface TradeResponseProps {
   tradeId: string;
   title: string;
   authorLoginId: string;
   authorNickname: string;
   items: TradeItemResponseProps[];
-  comments: unknown[];
+  comments: TradeCommentSummaryProps[];
   createdAt: string;
 }
 

@@ -32,7 +32,7 @@ export default function RoomDetail({
         <InfoDetail>{date}</InfoDetail>
         <InfoDetail>@{writer}</InfoDetail>
       </Info>
-      <Text>{text}</Text>
+      {text && <Text>{text}</Text>}
       <DealItemList items={items} showAll />
       <CommentCount>댓글 {commentCount}개</CommentCount>
       {children}
@@ -41,11 +41,11 @@ export default function RoomDetail({
 }
 
 const CommentCount = styled.div`
-  color: var(--gray-600, #8e8889);
   text-align: center;
 
   /* body/body-small */
   font-family: Pretendard;
+  color: var(--gray-700, #504a4c);
   font-size: var(--typo-body-small, 14px);
   font-style: normal;
   font-weight: 400;
@@ -71,6 +71,7 @@ const Text = styled.div`
   font-weight: 400;
   line-height: 150%; /* 24px */
   margin: 12px 0px;
+  color: var(--gray-700, #504a4c);
 `;
 
 const Info = styled.div`

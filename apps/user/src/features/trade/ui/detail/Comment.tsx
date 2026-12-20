@@ -3,14 +3,14 @@
 import styled from "@emotion/styled";
 import { useState } from "react";
 import DealItemList from "../item/DealItemList";
-import { toPlaceholderItems } from "../../model/list/dealRooms";
+import type { DealRoomItem } from "../../model/list/types";
 import Modal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { Button } from "@u4u/ui";
 
 interface CommentProps {
   nickname: string;
-  itemCount: number;
+  items: DealRoomItem[];
   isMine: boolean;
   onDelete: () => void;
   onAccept?: () => void;
@@ -18,7 +18,7 @@ interface CommentProps {
 
 export default function Comment({
   nickname,
-  itemCount,
+  items,
   isMine,
   onDelete,
   onAccept,
@@ -38,11 +38,7 @@ export default function Comment({
           </Delete>
         )}
       </Top>
-      <DealItemList
-        items={toPlaceholderItems(itemCount)}
-        showAll
-        itemSize={44}
-      />
+      <DealItemList items={items} showAll itemSize={44} />
       {onAccept && (
         <AcceptButton
           text="거래 수락하기"

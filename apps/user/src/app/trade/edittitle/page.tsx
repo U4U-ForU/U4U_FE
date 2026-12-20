@@ -15,6 +15,8 @@ import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
+import { tradeDetailQueryKey } from "@/src/features/trade/model/detail/useTradeDetail";
+import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
 import {
   getUpdateTradeTitleErrorMessage,
   useUpdateTradeTitle,
@@ -46,6 +48,12 @@ function EditTitle() {
     error: updateError,
     reset: resetUpdate,
   } = useUpdateTradeTitle();
+
+  const refreshTrade = () => {
+    queryClient.invalidateQueries({ queryKey: tradeDetailQueryKey(tradeId) });
+    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: MY_TRADES_QUERY_KEY });
+  };
 
   const canEdit = title.trim() !== "" && tradeId !== null;
 
@@ -102,18 +110,14 @@ function EditTitle() {
             { tradeId, title: title.trim() },
             {
               onSuccess: () => {
-                queryClient.invalidateQueries({
-                  queryKey: MY_TRADES_QUERY_KEY,
-                });
+                refreshTrade();
                 setIsConfirmOpen(false);
                 router.push(`/trade/mytrade?room=${tradeId}`);
               },
               onError: (updateFailure) => {
                 if (!isTradeGoneError(updateFailure)) return;
 
-                queryClient.invalidateQueries({
-                  queryKey: MY_TRADES_QUERY_KEY,
-                });
+                refreshTrade();
                 setIsConfirmOpen(false);
                 setIsGoneOpen(true);
               },
@@ -142,7 +146,6 @@ const ButtonArea = styled.div`
   justify-content: center;
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
 `;
-
 
 const Content = styled.div`
   display: flex;

@@ -4,8 +4,8 @@ import type { DealComment } from "../../model/detail/types";
 
 interface CommentListProps {
   comments: DealComment[];
-  onDelete: (id: number) => void;
-  onAccept?: (id: number) => void;
+  onDelete: (id: number | string) => void;
+  onAccept?: (id: number | string) => void;
 }
 
 export default function CommentList({
@@ -21,7 +21,7 @@ export default function CommentList({
         <Comment
           key={comment.id}
           nickname={comment.nickname}
-          itemCount={comment.itemCount}
+          items={comment.items}
           isMine={comment.isMine}
           onDelete={() => onDelete(comment.id)}
           onAccept={onAccept ? () => onAccept(comment.id) : undefined}

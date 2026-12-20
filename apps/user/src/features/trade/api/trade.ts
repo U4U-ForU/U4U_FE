@@ -19,6 +19,18 @@ export const createTrade = async ({
   return response.data;
 };
 
+export const getTrades = async () => {
+  const response = await api.get<TradeSummaryResponseProps[]>(`/api/trades`);
+
+  return response.data;
+};
+
+export const getTrade = async (tradeId: string) => {
+  const response = await api.get<TradeResponseProps>(`/api/trades/${tradeId}`);
+
+  return response.data;
+};
+
 export const getMyTrades = async () => {
   const response = await api.get<TradeSummaryResponseProps[]>(
     `/api/trades/me`,
@@ -29,7 +41,7 @@ export const getMyTrades = async () => {
 
 export const getMyCommentedTrades = async () => {
   const response = await api.get<TradeSummaryResponseProps[]>(
-    `/api/trades/comments/me`,
+    `/api/trades/me/comments`,
   );
 
   return response.data;

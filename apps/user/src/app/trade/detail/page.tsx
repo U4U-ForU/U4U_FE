@@ -10,16 +10,19 @@ import CommentInput from "@/src/features/trade/ui/detail/CommentInput";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import type { InventoryItem } from "@/src/entities/item/model/types";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { MOCK_COMMENTS } from "@/src/features/trade/model/detail/mockComments";
-import { useBackTo } from "@u4u/shared";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { formatDate, useBackTo } from "@u4u/shared";
+import ListError from "@/src/shared/ui/ListError";
+import {
+  getTradeDetailErrorMessage,
+  useTradeDetail,
+} from "@/src/features/trade/model/detail/useTradeDetail";
+import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
+
 import { useSearchParams } from "next/navigation";
 import Page from "@/src/shared/ui/PageFrame";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
-import { MOCK_ROOM_DETAIL } from "@/src/features/trade/model/detail/mockRoomDetail";
-import { MOCK_DEAL_ROOMS } from "@/src/features/trade/model/list/mockRooms";
-import { toPlaceholderItems } from "@/src/features/trade/model/list/dealRooms";
 
 const MAX_SELECTED_ITEMS = 10;
 
@@ -33,13 +36,15 @@ export default function Detail() {
 
 function TradeDetail() {
   const searchParams = useSearchParams();
-  const room = MOCK_DEAL_ROOMS.find(
-    ({ id }) => id === Number(searchParams.get("room")),
-  );
+  const tradeId = searchParams.get("room");
+  const trade = useTradeDetail(tradeId);
   const goBack = useBackTo(
     searchParams.get("from") === "inventory" ? "/inventory" : "/trade/list",
   );
-  const comments = MOCK_COMMENTS;
+  const comments = useMemo(
+    () => (trade.data ? toDealComments(trade.data.comments) : []),
+    [trade.data],
+  );
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isProposing, setIsProposing] = useState(false);
   const [isSheetExpanded, setIsSheetExpanded] = useState(false);
@@ -82,26 +87,36 @@ function TradeDetail() {
       <Header title="거래 상세" onBackPress={goBack} />
 
       <Content $liftedDvh={isSheetOpen ? SHEET_HALF_HEIGHT_DVH : 0}>
-        <RoomDetail
-          title={room?.name ?? MOCK_ROOM_DETAIL.title}
-          date={MOCK_ROOM_DETAIL.date}
-          writer={room?.nickname ?? MOCK_ROOM_DETAIL.writer}
-          text={MOCK_ROOM_DETAIL.text}
-          items={room?.items ?? toPlaceholderItems(MOCK_ROOM_DETAIL.itemCount)}
-          commentCount={comments.length}
-        >
-          {isProposing && !isSheetExpanded && (
-            <InputAnchor ref={inputRef}>
-              <CommentInput
-                items={selectedItems}
-                onOpenPicker={() => setIsSheetOpen(true)}
-                onRemove={isSheetOpen ? removeItem : undefined}
-                onSend={() => setIsSendConfirmOpen(true)}
-              />
-            </InputAnchor>
-          )}
-          <CommentList comments={comments} onDelete={deleteComment} />
-        </RoomDetail>
+        {trade.error && (
+          <ListError
+            message={getTradeDetailErrorMessage(trade.error)}
+            isRetrying={trade.isFetching}
+            onRetry={() => trade.refetch()}
+            inline
+          />
+        )}
+        {(trade.data || !trade.error) && (
+          <RoomDetail
+            title={trade.data?.title ?? ""}
+            date={formatDate(trade.data?.createdAt)}
+            writer={trade.data?.authorNickname ?? ""}
+            text=""
+            items={trade.data?.items ?? []}
+            commentCount={comments.length}
+          >
+            {isProposing && !isSheetExpanded && (
+              <InputAnchor ref={inputRef}>
+                <CommentInput
+                  items={selectedItems}
+                  onOpenPicker={() => setIsSheetOpen(true)}
+                  onRemove={isSheetOpen ? removeItem : undefined}
+                  onSend={() => setIsSendConfirmOpen(true)}
+                />
+              </InputAnchor>
+            )}
+            <CommentList comments={comments} onDelete={deleteComment} />
+          </RoomDetail>
+        )}
       </Content>
 
       <CreateButton

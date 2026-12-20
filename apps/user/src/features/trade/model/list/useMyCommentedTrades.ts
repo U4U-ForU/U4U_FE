@@ -6,7 +6,7 @@ import { getMyCommentedTrades } from "../../api/trade";
 import type { TradeSummaryResponseProps } from "../../api/type";
 import { toDealRooms } from "./dealRooms";
 
-const MY_COMMENTED_TRADES_QUERY_KEY = ["myCommentedTrades"] as const;
+export const MY_COMMENTED_TRADES_QUERY_KEY = ["myCommentedTrades"] as const;
 
 export const getMyCommentedTradesErrorMessage = createErrorMessage({
   status: {

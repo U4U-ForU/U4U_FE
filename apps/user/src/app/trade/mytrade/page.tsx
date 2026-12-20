@@ -2,21 +2,25 @@
 
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Header from "@/src/shared/ui/Header";
 import RoomDetail from "@/src/features/trade/ui/detail/RoomDetail";
 import CommentList from "@/src/features/trade/ui/detail/CommentList";
-import { MOCK_COMMENTS } from "@/src/features/trade/model/detail/mockComments";
 import PostMenu from "@/src/features/trade/ui/detail/PostMenu";
 import Modal from "@/src/shared/ui/modal/Modal";
-import { useBackTo } from "@u4u/shared";
+import { formatDate, getLoginId, useBackTo } from "@u4u/shared";
+import ListError from "@/src/shared/ui/ListError";
+import {
+  getTradeDetailErrorMessage,
+  useTradeDetail,
+} from "@/src/features/trade/model/detail/useTradeDetail";
+import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
+import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
+
 import Page from "@/src/shared/ui/PageFrame";
-import { MOCK_ROOM_DETAIL } from "@/src/features/trade/model/detail/mockRoomDetail";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MOCK_DEAL_ROOMS } from "@/src/features/trade/model/list/mockRooms";
-import { toPlaceholderItems } from "@/src/features/trade/model/list/dealRooms";
 import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import {
   getDeleteTradeErrorMessage,
@@ -38,9 +42,14 @@ function MyTradeDetail() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tradeId = searchParams.get("room");
-  const room = MOCK_DEAL_ROOMS.find(({ id }) => id === Number(tradeId));
-  const title = room?.name ?? MOCK_ROOM_DETAIL.title;
-  const comments = MOCK_COMMENTS;
+  const trade = useTradeDetail(tradeId);
+  const title = trade.data?.title ?? "";
+  const comments = useMemo(
+    () => (trade.data ? toDealComments(trade.data.comments) : []),
+    [trade.data],
+  );
+  const isMyTrade =
+    trade.data !== undefined && trade.data.authorLoginId === getLoginId();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeletedOpen, setIsDeletedOpen] = useState(false);
   const [isGoneOpen, setIsGoneOpen] = useState(false);
@@ -53,6 +62,7 @@ function MyTradeDetail() {
   } = useDeleteTrade();
 
   const refreshTrades = () => {
+    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
     queryClient.invalidateQueries({ queryKey: MY_TRADES_QUERY_KEY });
     queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
   };
@@ -73,38 +83,47 @@ function MyTradeDetail() {
       />
 
       <Content>
-        <RoomDetail
-          title={title}
-          date={MOCK_ROOM_DETAIL.date}
-          writer={room?.nickname ?? MOCK_ROOM_DETAIL.writer}
-          text={MOCK_ROOM_DETAIL.text}
-          items={room?.items ?? toPlaceholderItems(MOCK_ROOM_DETAIL.itemCount)}
-          commentCount={comments.length}
-          menu={
-            <PostMenu
-              onEdit={
-                tradeId === null
-                  ? undefined
-                  : () =>
-                      router.push(
-                        `/trade/edittitle?room=${tradeId}&title=${encodeURIComponent(title)}`,
-                      )
-              }
-              onDelete={
-                tradeId === null ? undefined : () => setIsDeleteOpen(true)
-              }
-            />
-          }
-        >
-          <CommentList
-            comments={comments.map((comment) => ({
-              ...comment,
-              isMine: false,
-            }))}
-            onDelete={deleteComment}
-            onAccept={acceptComment}
+        {trade.error && (
+          <ListError
+            message={getTradeDetailErrorMessage(trade.error)}
+            isRetrying={trade.isFetching}
+            onRetry={() => trade.refetch()}
+            inline
           />
-        </RoomDetail>
+        )}
+        {(trade.data || !trade.error) && (
+          <RoomDetail
+            title={title}
+            date={formatDate(trade.data?.createdAt)}
+            writer={trade.data?.authorNickname ?? ""}
+            text=""
+            items={trade.data?.items ?? []}
+            commentCount={comments.length}
+            menu={
+              <PostMenu
+                onEdit={
+                  tradeId === null || !isMyTrade
+                    ? undefined
+                    : () =>
+                        router.push(
+                          `/trade/edittitle?room=${tradeId}&title=${encodeURIComponent(title)}`,
+                        )
+                }
+                onDelete={
+                  tradeId === null || !isMyTrade
+                    ? undefined
+                    : () => setIsDeleteOpen(true)
+                }
+              />
+            }
+          >
+            <CommentList
+              comments={comments}
+              onDelete={deleteComment}
+              onAccept={isMyTrade ? acceptComment : undefined}
+            />
+          </RoomDetail>
+        )}
       </Content>
 
       <Modal

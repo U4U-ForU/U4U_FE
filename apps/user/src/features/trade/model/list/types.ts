@@ -1,6 +1,6 @@
-export type DealStatus = "내 글" | "내 댓글";
+export type DealStatus = "내 글" | "내 댓글" | "다른 글";
 
-export type DealFilter = "전체" | DealStatus;
+export type DealFilter = "전체" | "내 글" | "내 댓글";
 
 export interface DealRoomItem {
   itemId: string;
@@ -15,6 +15,7 @@ export interface DealRoom {
   items: DealRoomItem[];
   commentCount: number;
   nickname: string;
+  authorLoginId: string;
   status: DealStatus;
   createdAt: string;
 }

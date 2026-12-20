@@ -52,3 +52,32 @@ export interface UpdateTradeTitleRequestProps {
   tradeId: string;
   title: string;
 }
+
+export interface CreateTradeCommentRequestProps {
+  tradeId: string;
+  items: TradeItemRequestProps[];
+}
+
+export interface TradeCommentResponseProps {
+  commentId: string;
+  authorLoginId: string;
+  authorNickname: string;
+  items: TradeItemResponseProps[];
+  createdAt: string;
+}
+
+export interface DeleteTradeCommentRequestProps {
+  tradeId: string;
+  commentId: string;
+}
+
+export interface AcceptTradeCommentRequestProps {
+  tradeId: string;
+  commentId: string;
+}
+
+export interface AcceptTradeCommentResponseProps {
+  tradeId: string;
+  commentId: string;
+  completedAt: string;
+}

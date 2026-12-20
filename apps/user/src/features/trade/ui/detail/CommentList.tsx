@@ -4,14 +4,18 @@ import type { DealComment } from "../../model/detail/types";
 
 interface CommentListProps {
   comments: DealComment[];
-  onDelete: (id: number | string) => void;
-  onAccept?: (id: number | string) => void;
+  onDelete: (id: number | string) => void | Promise<unknown>;
+  onDeleteDone?: () => void;
+  onAccept?: (id: number | string) => void | Promise<unknown>;
+  onAcceptDone?: () => void;
 }
 
 export default function CommentList({
   comments,
   onDelete,
+  onDeleteDone,
   onAccept,
+  onAcceptDone,
 }: CommentListProps) {
   if (comments.length === 0) return null;
 
@@ -24,7 +28,9 @@ export default function CommentList({
           items={comment.items}
           isMine={comment.isMine}
           onDelete={() => onDelete(comment.id)}
+          onDeleteDone={onDeleteDone}
           onAccept={onAccept ? () => onAccept(comment.id) : undefined}
+          onAcceptDone={onAcceptDone}
         />
       ))}
     </Wrapper>

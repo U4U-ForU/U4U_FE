@@ -1,7 +1,12 @@
 import { api } from "@/src/shared/api";
 import type {
+  AcceptTradeCommentRequestProps,
+  AcceptTradeCommentResponseProps,
+  CreateTradeCommentRequestProps,
   CreateTradeRequestProps,
+  DeleteTradeCommentRequestProps,
   DeleteTradeResponseProps,
+  TradeCommentResponseProps,
   TradeResponseProps,
   TradeSummaryResponseProps,
   UpdateTradeTitleRequestProps,
@@ -26,7 +31,9 @@ export const getTrades = async () => {
 };
 
 export const getTrade = async (tradeId: string) => {
-  const response = await api.get<TradeResponseProps>(`/api/trades/${tradeId}`);
+  const response = await api.get<TradeResponseProps>(
+    `/api/trades/${tradeId}`,
+  );
 
   return response.data;
 };
@@ -62,6 +69,40 @@ export const updateTradeTitle = async ({
   const response = await api.patch<TradeResponseProps>(
     `/api/trades/${tradeId}/title`,
     { title },
+  );
+
+  return response.data;
+};
+
+export const createTradeComment = async ({
+  tradeId,
+  items,
+}: CreateTradeCommentRequestProps) => {
+  const response = await api.post<TradeCommentResponseProps>(
+    `/api/trades/${tradeId}/comments`,
+    { items },
+  );
+
+  return response.data;
+};
+
+export const deleteTradeComment = async ({
+  tradeId,
+  commentId,
+}: DeleteTradeCommentRequestProps) => {
+  const response = await api.delete<TradeCommentResponseProps>(
+    `/api/trades/${tradeId}/comments/${commentId}`,
+  );
+
+  return response.data;
+};
+
+export const acceptTradeComment = async ({
+  tradeId,
+  commentId,
+}: AcceptTradeCommentRequestProps) => {
+  const response = await api.patch<AcceptTradeCommentResponseProps>(
+    `/api/trades/${tradeId}/comments/${commentId}/accept`,
   );
 
   return response.data;

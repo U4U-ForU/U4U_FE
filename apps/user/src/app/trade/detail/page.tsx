@@ -11,18 +11,33 @@ import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { formatDate, useBackTo } from "@u4u/shared";
-import ListError from "@/src/shared/ui/ListError";
-import {
-  getTradeDetailErrorMessage,
-  useTradeDetail,
-} from "@/src/features/trade/model/detail/useTradeDetail";
-import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
-
+import { formatDate, useBackTo, UserFacingError } from "@u4u/shared";
 import { useSearchParams } from "next/navigation";
 import Page from "@/src/shared/ui/PageFrame";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getInventoryErrorMessage,
+  INVENTORY_QUERY_KEY,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import ListError from "@/src/shared/ui/ListError";
+import {
+  getTradeDetailErrorMessage,
+  tradeDetailQueryKey,
+  useTradeDetail,
+} from "@/src/features/trade/model/detail/useTradeDetail";
+import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
+import { toTradeItems } from "@/src/features/trade/model/tradeItems";
+import { MY_COMMENTED_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyCommentedTrades";
+import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
+import {
+  getCreateTradeCommentErrorMessage,
+  useCreateTradeComment,
+} from "@/src/features/trade/model/detail/useCreateTradeComment";
+import { useDeleteTradeComment } from "@/src/features/trade/model/detail/useDeleteTradeComment";
 
 const MAX_SELECTED_ITEMS = 10;
 
@@ -51,7 +66,22 @@ function TradeDetail() {
   const [selectedItems, setSelectedItems] = useState<InventoryItem[]>([]);
   const [isSendConfirmOpen, setIsSendConfirmOpen] = useState(false);
   const [isSentOpen, setIsSentOpen] = useState(false);
+  const [isCanceledOpen, setIsCanceledOpen] = useState(false);
   const inputRef = useRef<HTMLDivElement>(null);
+  const inventory = useInventory();
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
+  const queryClient = useQueryClient();
+  const hasProposed = comments.some(({ isMine }) => isMine);
+  const {
+    mutate: createComment,
+    isPending: isSending,
+    error: sendError,
+    reset: resetSend,
+  } = useCreateTradeComment();
+  const { mutateAsync: cancelTradeComment } = useDeleteTradeComment();
 
   useEffect(() => {
     if (!isProposing) return;
@@ -62,7 +92,27 @@ function TradeDetail() {
   const removeItem = (index: number) =>
     setSelectedItems((prev) => prev.filter((_, i) => i !== index));
 
-  const deleteComment = () => {};
+  const refreshTradeLists = () => {
+    queryClient.invalidateQueries({ queryKey: tradeDetailQueryKey(tradeId) });
+    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
+    queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
+    queryClient.invalidateQueries({
+      queryKey: MY_COMMENTED_TRADES_QUERY_KEY,
+    });
+  };
+
+  const deleteComment = (commentId: number | string) => {
+    if (tradeId === null) {
+      return Promise.reject(
+        new UserFacingError("거래 정보를 찾을 수 없습니다."),
+      );
+    }
+
+    return cancelTradeComment(
+      { tradeId, commentId: String(commentId) },
+      { onSuccess: refreshTradeLists },
+    );
+  };
 
   const startProposing = () => {
     setIsProposing(true);
@@ -114,17 +164,22 @@ function TradeDetail() {
                 />
               </InputAnchor>
             )}
-            <CommentList comments={comments} onDelete={deleteComment} />
+            <CommentList
+              comments={comments}
+              onDelete={deleteComment}
+              onDeleteDone={() => setIsCanceledOpen(true)}
+            />
           </RoomDetail>
         )}
       </Content>
 
       <CreateButton
         text="거래 제안하기"
-        fontColor="white"
-        backgroundColor="#FFD0D0"
-        borderColor="#DFAFAF"
-        fontBorderColor="#A75959"
+        disabled={hasProposed}
+        fontColor={hasProposed ? "#B3AEAF" : "white"}
+        backgroundColor={hasProposed ? "#E0DDDD" : "#FFD0D0"}
+        borderColor={hasProposed ? "white" : "#DFAFAF"}
+        fontBorderColor={hasProposed ? "none" : "#A75959"}
         boxShadow={false}
         type="button"
         onClick={startProposing}
@@ -136,6 +191,17 @@ function TradeDetail() {
         onSelect={addItem}
         selectedItems={selectedItems}
         onExpandedChange={setIsSheetExpanded}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
 
       <ConfirmModal
@@ -145,10 +211,27 @@ function TradeDetail() {
         text="전송한 제안은 수정할 수 없고,"
         text2="삭제만 할 수 있습니다."
         confirmText="전송"
-        onCancel={() => setIsSendConfirmOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isSending}
+        errorMessage={
+          sendError ? getCreateTradeCommentErrorMessage(sendError) : ""
+        }
+        onCancel={() => {
+          resetSend();
           setIsSendConfirmOpen(false);
-          sendProposal();
+        }}
+        onConfirm={() => {
+          if (tradeId === null) return;
+
+          createComment(
+            { tradeId, items: toTradeItems(selectedItems) },
+            {
+              onSuccess: () => {
+                refreshTradeLists();
+                setIsSendConfirmOpen(false);
+                sendProposal();
+              },
+            },
+          );
         }}
       />
 
@@ -157,6 +240,13 @@ function TradeDetail() {
         title="전송되었습니다"
         text="거래 제안이 등록되었어요"
         onDone={() => setIsSentOpen(false)}
+      />
+
+      <ResultModal
+        isOpen={isCanceledOpen}
+        title="삭제되었습니다"
+        text="댓글이 사라졌어요"
+        onDone={() => setIsCanceledOpen(false)}
       />
     </Page>
   );

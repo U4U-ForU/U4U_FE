@@ -1,5 +1,5 @@
 import type { InventoryItem } from "@/src/entities/item/model/types";
-import type { TradeItemRequestProps } from "../../api/type";
+import type { TradeItemRequestProps } from "../api/type";
 
 export const toTradeItems = (
   items: InventoryItem[],

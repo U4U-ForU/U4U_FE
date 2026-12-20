@@ -10,17 +10,15 @@ import RoomDetail from "@/src/features/trade/ui/detail/RoomDetail";
 import CommentList from "@/src/features/trade/ui/detail/CommentList";
 import PostMenu from "@/src/features/trade/ui/detail/PostMenu";
 import Modal from "@/src/shared/ui/modal/Modal";
-import { formatDate, getLoginId, useBackTo } from "@u4u/shared";
+import { formatDate, getLoginId, useBackTo, UserFacingError } from "@u4u/shared";
+import Page from "@/src/shared/ui/PageFrame";
+import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ListError from "@/src/shared/ui/ListError";
 import {
   getTradeDetailErrorMessage,
   useTradeDetail,
 } from "@/src/features/trade/model/detail/useTradeDetail";
 import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
-import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
-
-import Page from "@/src/shared/ui/PageFrame";
-import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import {
   getDeleteTradeErrorMessage,
@@ -28,6 +26,9 @@ import {
 } from "@/src/features/trade/model/detail/useDeleteTrade";
 import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
 import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
+import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
+import { CURRENCY_QUERY_KEY } from "@/src/entities/user/model/useCurrency";
+import { useAcceptTradeComment } from "@/src/features/trade/model/detail/useAcceptTradeComment";
 
 export default function MyDetail() {
   return (
@@ -53,6 +54,7 @@ function MyTradeDetail() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeletedOpen, setIsDeletedOpen] = useState(false);
   const [isGoneOpen, setIsGoneOpen] = useState(false);
+  const [isAcceptedOpen, setIsAcceptedOpen] = useState(false);
   const queryClient = useQueryClient();
   const {
     mutate: deleteTrade,
@@ -60,6 +62,8 @@ function MyTradeDetail() {
     error: deleteError,
     reset: resetDelete,
   } = useDeleteTrade();
+
+  const { mutateAsync: acceptTradeComment } = useAcceptTradeComment();
 
   const refreshTrades = () => {
     queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
@@ -69,8 +73,22 @@ function MyTradeDetail() {
 
   const deleteComment = () => {};
 
-  const acceptComment = () => {
-    router.push("/trade/list");
+  const acceptComment = (commentId: number | string) => {
+    if (tradeId === null) {
+      return Promise.reject(
+        new UserFacingError("거래 정보를 찾을 수 없습니다."),
+      );
+    }
+
+    return acceptTradeComment(
+      { tradeId, commentId: String(commentId) },
+      {
+        onSuccess: () => {
+          refreshTrades();
+          queryClient.invalidateQueries({ queryKey: CURRENCY_QUERY_KEY });
+        },
+      },
+    );
   };
 
   return (
@@ -121,6 +139,7 @@ function MyTradeDetail() {
               comments={comments}
               onDelete={deleteComment}
               onAccept={isMyTrade ? acceptComment : undefined}
+              onAcceptDone={() => setIsAcceptedOpen(true)}
             />
           </RoomDetail>
         )}
@@ -164,6 +183,13 @@ function MyTradeDetail() {
         isOpen={isDeletedOpen}
         title="삭제되었습니다"
         text="거래 글이 사라졌어요"
+        onDone={() => router.push("/trade/list")}
+      />
+
+      <ResultModal
+        isOpen={isAcceptedOpen}
+        title="거래 완료!"
+        text="인벤토리를 확인해보세요"
         onDone={() => router.push("/trade/list")}
       />
 

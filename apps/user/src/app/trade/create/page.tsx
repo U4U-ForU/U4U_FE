@@ -9,14 +9,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemList from "@/src/features/trade/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
 import {
   getInventoryErrorMessage,
   INVENTORY_QUERY_KEY,
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
-import type { InventoryItemResponse } from "@/src/features/inventory/api/type";
 import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
-import { toTradeItems } from "@/src/features/trade/model/create/tradeItems";
+import { toTradeItems } from "@/src/features/trade/model/tradeItems";
 import {
   getCreateTradeErrorMessage,
   useCreateTrade,
@@ -32,14 +32,6 @@ import ListError from "@/src/shared/ui/ListError";
 
 const MAX_SELECTED_ITEMS = 10;
 const MAX_ROOM_NAME_LENGTH = 30;
-
-const toPickerItems = (items: InventoryItemResponse[]): InventoryItem[] =>
-  items.map((item) => ({
-    id: item.itemId,
-    name: item.name,
-    count: item.availableQuantity,
-    imageUrl: item.imageUrl,
-  }));
 
 export default function Detail() {
   const goBack = useSafeBack();
@@ -191,7 +183,6 @@ const ButtonArea = styled.div<{ $offsetDvh: number; $isHidden: boolean }>`
     bottom 0.25s ease,
     opacity 0.2s ease;
 `;
-
 
 const Content = styled.div`
   display: flex;

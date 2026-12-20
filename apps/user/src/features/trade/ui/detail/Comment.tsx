@@ -5,15 +5,18 @@ import { useState } from "react";
 import DealItemList from "../item/DealItemList";
 import type { DealRoomItem } from "../../model/list/types";
 import Modal from "@/src/shared/ui/modal/Modal";
-import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import { Button } from "@u4u/ui";
+import { getDeleteTradeCommentErrorMessage } from "../../model/detail/useDeleteTradeComment";
+import { getAcceptTradeCommentErrorMessage } from "../../model/detail/useAcceptTradeComment";
 
 interface CommentProps {
   nickname: string;
   items: DealRoomItem[];
   isMine: boolean;
-  onDelete: () => void;
-  onAccept?: () => void;
+  onDelete: () => void | Promise<unknown>;
+  onDeleteDone?: () => void;
+  onAccept?: () => void | Promise<unknown>;
+  onAcceptDone?: () => void;
 }
 
 export default function Comment({
@@ -21,12 +24,48 @@ export default function Comment({
   items,
   isMine,
   onDelete,
+  onDeleteDone,
   onAccept,
+  onAcceptDone,
 }: CommentProps) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isAcceptOpen, setIsAcceptOpen] = useState(false);
-  const [isAcceptedOpen, setIsAcceptedOpen] = useState(false);
-  const [isDeletedOpen, setIsDeletedOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<unknown>(null);
+  const [isAccepting, setIsAccepting] = useState(false);
+  const [acceptError, setAcceptError] = useState<unknown>(null);
+
+  const confirmAccept = async () => {
+    if (!onAccept) return;
+
+    setIsAccepting(true);
+    setAcceptError(null);
+
+    try {
+      await onAccept();
+      setIsAcceptOpen(false);
+      onAcceptDone?.();
+    } catch (failure) {
+      setAcceptError(failure);
+    } finally {
+      setIsAccepting(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      await onDelete();
+      setIsDeleteOpen(false);
+      onDeleteDone?.();
+    } catch (failure) {
+      setDeleteError(failure);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
     <Wrapper>
@@ -51,27 +90,22 @@ export default function Comment({
       )}
 
       <Modal
-        title="거래를 정말 
-                수락하시겠어요?"
+        title={"거래를 정말\n수락하시겠어요?"}
         text="거래 수락 시 등록된 아이템은 소멸되며,"
         text2="제안된 아이템이 인벤토리에 지급됩니다."
         confirmText="수락"
         type="confirm"
         isOpen={isAcceptOpen}
-        onCancel={() => setIsAcceptOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isAccepting}
+        errorMessage={
+          acceptError ? getAcceptTradeCommentErrorMessage(acceptError) : ""
+        }
+        onCancel={() => {
+          setAcceptError(null);
           setIsAcceptOpen(false);
-          setIsAcceptedOpen(true);
         }}
-      />
-
-      <ResultModal
-        isOpen={isAcceptedOpen}
-        title="거래 완료!"
-        text="인벤토리를 확인해보세요"
-        onDone={() => {
-          setIsAcceptedOpen(false);
-          onAccept?.();
+        onConfirm={() => {
+          void confirmAccept();
         }}
       />
 
@@ -81,27 +115,21 @@ export default function Comment({
         text2="삭제한 댓글은 복구할 수 없습니다."
         type="warn"
         isOpen={isDeleteOpen}
-        onCancel={() => setIsDeleteOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isDeleting}
+        errorMessage={
+          deleteError ? getDeleteTradeCommentErrorMessage(deleteError) : ""
+        }
+        onCancel={() => {
+          setDeleteError(null);
           setIsDeleteOpen(false);
-          setIsDeletedOpen(true);
-          onDelete();
         }}
-      />
-
-      <ResultModal
-        isOpen={isDeletedOpen}
-        title="삭제되었습니다"
-        text="댓글이 사라졌어요"
-        onDone={() => setIsDeletedOpen(false)}
+        onConfirm={() => {
+          void confirmDelete();
+        }}
       />
     </Wrapper>
   );
 }
-
-
-
-
 
 const AcceptButton = styled(Button)`
   && {

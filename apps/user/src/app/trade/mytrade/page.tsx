@@ -6,23 +6,23 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import Header from "@/src/shared/ui/Header";
-import RoomDetail from "@/src/features/deal/ui/detail/RoomDetail";
-import CommentList from "@/src/features/deal/ui/detail/CommentList";
-import { MOCK_COMMENTS } from "@/src/features/deal/model/detail/mockComments";
-import PostMenu from "@/src/features/deal/ui/detail/PostMenu";
+import RoomDetail from "@/src/features/trade/ui/detail/RoomDetail";
+import CommentList from "@/src/features/trade/ui/detail/CommentList";
+import { MOCK_COMMENTS } from "@/src/features/trade/model/detail/mockComments";
+import PostMenu from "@/src/features/trade/ui/detail/PostMenu";
 import Modal from "@/src/shared/ui/modal/Modal";
 import { useBackTo } from "@u4u/shared";
 import Page from "@/src/shared/ui/PageFrame";
-import { MOCK_ROOM_DETAIL } from "@/src/features/deal/model/detail/mockRoomDetail";
+import { MOCK_ROOM_DETAIL } from "@/src/features/trade/model/detail/mockRoomDetail";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MOCK_DEAL_ROOMS } from "@/src/features/deal/model/list/mockRooms";
-import { toPlaceholderItems } from "@/src/features/deal/model/list/dealRooms";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
+import { MOCK_DEAL_ROOMS } from "@/src/features/trade/model/list/mockRooms";
+import { toPlaceholderItems } from "@/src/features/trade/model/list/dealRooms";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import {
   getDeleteTradeErrorMessage,
   useDeleteTrade,
-} from "@/src/features/deal/model/detail/useDeleteTrade";
-import { isTradeGoneError } from "@/src/features/deal/model/detail/tradeGone";
+} from "@/src/features/trade/model/detail/useDeleteTrade";
+import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
 import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
 
 export default function MyDetail() {

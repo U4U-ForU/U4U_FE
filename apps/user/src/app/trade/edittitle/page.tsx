@@ -13,12 +13,12 @@ import PageFrame from "@/src/shared/ui/PageFrame";
 import TitleInput from "@/src/shared/ui/TitleInput";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
-import { isTradeGoneError } from "@/src/features/deal/model/detail/tradeGone";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
+import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
 import {
   getUpdateTradeTitleErrorMessage,
   useUpdateTradeTitle,
-} from "@/src/features/deal/model/detail/useUpdateTradeTitle";
+} from "@/src/features/trade/model/detail/useUpdateTradeTitle";
 
 const MAX_ROOM_NAME_LENGTH = 30;
 

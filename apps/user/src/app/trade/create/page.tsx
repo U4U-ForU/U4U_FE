@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
-import ItemList from "@/src/features/deal/ui/create.tsx/ItemList";
+import ItemList from "@/src/features/trade/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import {
   getInventoryErrorMessage,
@@ -15,12 +15,12 @@ import {
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
 import type { InventoryItemResponse } from "@/src/features/inventory/api/type";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/deal/model/list/useMyTrades";
-import { toTradeItems } from "@/src/features/deal/model/create/tradeItems";
+import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
+import { toTradeItems } from "@/src/features/trade/model/create/tradeItems";
 import {
   getCreateTradeErrorMessage,
   useCreateTrade,
-} from "@/src/features/deal/model/create/useCreateTrade";
+} from "@/src/features/trade/model/create/useCreateTrade";
 import { Button } from "@u4u/ui";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";

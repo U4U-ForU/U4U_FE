@@ -3,15 +3,15 @@
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
-import DealList from "@/src/features/deal";
+import DealList from "@/src/features/trade";
 import {
   getMyTradesErrorMessage,
   useMyTrades,
-} from "@/src/features/deal/model/list/useMyTrades";
+} from "@/src/features/trade/model/list/useMyTrades";
 import {
   getMyCommentedTradesErrorMessage,
   useMyCommentedTrades,
-} from "@/src/features/deal/model/list/useMyCommentedTrades";
+} from "@/src/features/trade/model/list/useMyCommentedTrades";
 import ListError from "@/src/shared/ui/ListError";
 import { Button } from "@u4u/ui";
 import { useBackTo } from "@u4u/shared";

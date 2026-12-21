@@ -5,10 +5,11 @@ export type ItemFilter = "전체" | ItemStatus;
 export const ITEM_FILTERS: ItemFilter[] = ["전체", "보유", "예약"];
 
 export interface InventoryItem {
-  id: number;
+  id: number | string;
   name: string;
   count?: number;
-  status: ItemStatus;
+  imageUrl?: string;
+  status?: ItemStatus;
   maker?: string;
   description?: string;
 }

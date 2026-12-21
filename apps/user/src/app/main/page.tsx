@@ -25,8 +25,10 @@ export default function Main() {
         <MainHeader onProfileClick={() => setIsMypageOpen(true)} />
       </Foreground>
       <DailyCheck />
-      <MainMenuItemList />
       <BottomContent>
+        <MenuArea>
+          <MainMenuItemList />
+        </MenuArea>
         <MainImg
           src="/img/MainImg.svg"
           alt="메인 캐릭터"
@@ -79,10 +81,17 @@ const BottomContent = styled.div`
   z-index: 1;
   display: flex;
   width: min(100vw, 393px);
+  padding: 0 20px;
   transform: translateX(-50%);
   flex-direction: column;
   align-items: center;
   gap: 7px;
+`;
+
+const MenuArea = styled.div`
+  width: 100%;
+  margin-bottom: -80px;
+  pointer-events: auto;
 `;
 
 const BgBottom = styled.div`

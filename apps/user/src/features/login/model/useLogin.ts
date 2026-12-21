@@ -7,6 +7,7 @@ import {
   createErrorMessage,
   TOO_MANY_REQUESTS_MESSAGE,
   saveTokens,
+  saveLoginId,
   markReplace,
 } from "@u4u/shared";
 import { login } from "@/src/shared/api/auth/login";
@@ -57,6 +58,7 @@ export const useLogin = () => {
     mutationFn: async (credentials: LoginRequestProps) => {
       const tokens = await login(credentials);
       saveTokens(tokens);
+      saveLoginId(credentials.loginId);
       return tokens;
     },
 

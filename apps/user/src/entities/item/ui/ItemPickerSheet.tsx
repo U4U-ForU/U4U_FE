@@ -6,6 +6,7 @@ import Item from "@/src/entities/item/ui/Item";
 import { MOCK_ITEMS } from "@/src/entities/item/model/mockItems";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 interface ItemPickerSheetProps {
   isOpen: boolean;
@@ -13,6 +14,8 @@ interface ItemPickerSheetProps {
   onSelect: (item: InventoryItem) => void;
   selectedItems: InventoryItem[];
   onExpandedChange?: (isExpanded: boolean) => void;
+  items?: InventoryItem[];
+  errorView?: ReactNode;
 }
 
 export default function ItemPickerSheet({
@@ -21,8 +24,10 @@ export default function ItemPickerSheet({
   onSelect,
   selectedItems,
   onExpandedChange,
+  items = MOCK_ITEMS,
+  errorView,
 }: ItemPickerSheetProps) {
-  const pickedCountById = selectedItems.reduce<Record<number, number>>(
+  const pickedCountById = selectedItems.reduce<Record<string, number>>(
     (acc, item) => ({ ...acc, [item.id]: (acc[item.id] ?? 0) + 1 }),
     {},
   );
@@ -30,9 +35,7 @@ export default function ItemPickerSheet({
   const getRemainingCount = (item: InventoryItem) =>
     (item.count ?? 1) - (pickedCountById[item.id] ?? 0);
 
-  const availableItems = MOCK_ITEMS.filter(
-    (item) => getRemainingCount(item) > 0,
-  );
+  const availableItems = items.filter((item) => getRemainingCount(item) > 0);
 
   return (
     <BottomSheet
@@ -51,6 +54,7 @@ export default function ItemPickerSheet({
           />
         </CloseButton>
       </Top>
+      {errorView}
       <ListBox>
         {availableItems.map((item) => (
           <Item
@@ -59,6 +63,7 @@ export default function ItemPickerSheet({
             itemCount={
               item.count === undefined ? undefined : getRemainingCount(item)
             }
+            imageUrl={item.imageUrl}
             onClick={() => onSelect(item)}
           />
         ))}

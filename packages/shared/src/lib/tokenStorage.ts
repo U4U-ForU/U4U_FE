@@ -1,6 +1,7 @@
 const LEGACY_ACCESS_TOKEN_KEY = "accessToken";
 const LEGACY_ROLE_KEY = "role";
 const REFRESH_TOKEN_KEY = "refreshToken";
+const LOGIN_ID_KEY = "loginId";
 
 export interface Tokens {
   accessToken: string;
@@ -15,6 +16,7 @@ const isBrowser = () => typeof window !== "undefined";
 let accessToken: string | null = null;
 let role: string | null = null;
 let refreshToken: string | null = null;
+let loginId: string | null = null;
 let generation = 0;
 
 const readStorage = (key: string) => {
@@ -46,6 +48,7 @@ const clearMemoryTokens = () => {
   accessToken = null;
   role = null;
   refreshToken = null;
+  loginId = null;
   generation += 1;
 };
 
@@ -101,6 +104,20 @@ export const getRefreshToken = () => {
 
 export const hasSession = () => getRefreshToken() !== null;
 
+export const saveLoginId = (value: string) => {
+  loginId = value;
+
+  if (!isBrowser()) return;
+
+  writeStorage(LOGIN_ID_KEY, value);
+};
+
+export const getLoginId = () => {
+  if (!isBrowser()) return loginId;
+
+  return readStorage(LOGIN_ID_KEY) ?? loginId;
+};
+
 export const getRole = () => role;
 
 export const getSessionGeneration = () => generation;
@@ -112,6 +129,7 @@ export const removeTokens = () => {
 
   removeLegacyKeys();
   clearStorage(REFRESH_TOKEN_KEY);
+  clearStorage(LOGIN_ID_KEY);
 
   notifyTokenChange();
 };

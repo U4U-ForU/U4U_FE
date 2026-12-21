@@ -2,7 +2,13 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { hasSession, subscribeTokenChange, markReplace } from "@u4u/shared";
+import {
+  getLoginId,
+  hasSession,
+  markReplace,
+  removeTokens,
+  subscribeTokenChange,
+} from "@u4u/shared";
 import { isGuestOnly, resolveAuthRedirect } from "@/src/shared/lib/authRoutes";
 
 const getSnapshot = () => hasSession();
@@ -27,6 +33,12 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
     getServerSnapshot,
   );
   const redirectTo = resolveAuthRedirect(pathname, isLoggedIn);
+
+  useEffect(() => {
+    if (!hasSession() || getLoginId() !== null) return;
+
+    removeTokens();
+  }, [isLoggedIn]);
 
   useEffect(() => {
     const target = resolveAuthRedirect(pathname, getSnapshot());

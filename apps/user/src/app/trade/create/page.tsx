@@ -3,11 +3,21 @@
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
-import ItemList from "@/src/features/deal/ui/create.tsx/ItemList";
+import ItemList from "@/src/features/trade/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
+import { toTradeItems } from "@/src/features/trade/model/tradeItems";
+import {
+  getCreateTradeErrorMessage,
+  useCreateTrade,
+} from "@/src/features/trade/model/create/useCreateTrade";
 import { Button } from "@u4u/ui";
 import { SHEET_HALF_HEIGHT_DVH } from "@/src/shared/ui/BottomSheet";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";
@@ -15,6 +25,7 @@ import PageFrame from "@/src/shared/ui/PageFrame";
 import TitleInput from "@/src/shared/ui/TitleInput";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
+import ListError from "@/src/shared/ui/ListError";
 
 const MAX_SELECTED_ITEMS = 10;
 const MAX_ROOM_NAME_LENGTH = 30;
@@ -28,6 +39,18 @@ export default function Detail() {
   const [roomName, setRoomName] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCreatedOpen, setIsCreatedOpen] = useState(false);
+  const {
+    data: inventoryItems,
+    isFetching: isInventoryFetching,
+    error: inventoryError,
+    refetch: refetchInventory,
+  } = useInventory();
+  const { mutate: createTrade, isPending, error, reset } = useCreateTrade();
+
+  const pickerItems = useMemo(
+    () => (inventoryItems ? toPickerItems(inventoryItems) : []),
+    [inventoryItems],
+  );
 
   const canCreate = roomName.trim() !== "" && selectedItems.length > 0;
 
@@ -69,13 +92,24 @@ export default function Detail() {
         onSelect={addItem}
         selectedItems={selectedItems}
         onExpandedChange={setIsSheetExpanded}
+        items={pickerItems}
+        errorView={
+          inventoryError && (
+            <ListError
+              message={getInventoryErrorMessage(inventoryError)}
+              isRetrying={isInventoryFetching}
+              onRetry={() => refetchInventory()}
+              inline
+            />
+          )
+        }
       />
 
       <ButtonArea $offsetDvh={buttonOffset} $isHidden={isSheetExpanded}>
         <Button
           text="거래 생성하기"
           onClick={() => setIsConfirmOpen(true)}
-          disabled={!canCreate}
+          disabled={!canCreate || isPending}
           fontColor={canCreate ? "white" : "#B3AEAF"}
           backgroundColor={canCreate ? "#FFD0D0" : "#E0DDDD"}
           borderColor={canCreate ? "#DFAFAF" : "white"}
@@ -90,10 +124,27 @@ export default function Detail() {
         text="생성 후에는 등록한 아이템을"
         text2="바꿀 수 없습니다."
         confirmText="생성"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
+        confirmDisabled={isPending}
+        errorMessage={error ? getCreateTradeErrorMessage(error) : ""}
+        onCancel={() => {
+          reset();
           setIsConfirmOpen(false);
-          setIsCreatedOpen(true);
+        }}
+        onConfirm={() => {
+          if (!canCreate) return;
+
+          createTrade(
+            {
+              title: roomName.trim(),
+              items: toTradeItems(selectedItems),
+            },
+            {
+              onSuccess: () => {
+                setIsConfirmOpen(false);
+                setIsCreatedOpen(true);
+              },
+            },
+          );
         }}
       />
 
@@ -122,7 +173,6 @@ const ButtonArea = styled.div<{ $offsetDvh: number; $isHidden: boolean }>`
     bottom 0.25s ease,
     opacity 0.2s ease;
 `;
-
 
 const Content = styled.div`
   display: flex;

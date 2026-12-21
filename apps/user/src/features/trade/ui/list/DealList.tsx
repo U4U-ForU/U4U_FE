@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import styled from "@emotion/styled";
 import FilterBoxList from "./FilterBoxList";
 import EmptyList from "@/src/shared/ui/EmptyList";
 import Room from "./Room";
 import type { DealFilter, DealRoom } from "../../model/list/types";
+import { listBackQuery } from "../../model/list/listBackQuery";
 
 const EMPTY_MESSAGE: Record<DealFilter, string> = {
   전체: "거래 중인 방이 없습니다.",
@@ -26,6 +27,8 @@ export default function DealList({
   loadingFilters,
 }: DealListProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const backQuery = listBackQuery(searchParams);
   const [filter, setFilter] = useState<DealFilter>("전체");
 
   const rooms = roomsByFilter[filter];
@@ -51,7 +54,7 @@ export default function DealList({
               nickname={room.nickname}
               onClick={() =>
                 router.push(
-                  `${room.status === "내 글" ? "/trade/mytrade" : "/trade/detail"}?room=${room.id}`,
+                  `${room.status === "내 글" ? "/trade/mytrade" : "/trade/detail"}?room=${room.id}${backQuery ? `&${backQuery}` : ""}`,
                 )
               }
             />

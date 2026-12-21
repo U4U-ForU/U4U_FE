@@ -18,12 +18,14 @@ import {
   useTradeDetail,
 } from "@/src/features/trade/model/detail/useTradeDetail";
 import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
+import { listBackQuery } from "@/src/features/trade/model/list/listBackQuery";
 import {
   getDeleteTradeErrorMessage,
   useDeleteTrade,
 } from "@/src/features/trade/model/detail/useDeleteTrade";
 import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
 import { useAcceptTradeComment } from "@/src/features/trade/model/detail/useAcceptTradeComment";
+import { useDeleteTradeComment } from "@/src/features/trade/model/detail/useDeleteTradeComment";
 
 export default function MyDetail() {
   return (
@@ -34,9 +36,12 @@ export default function MyDetail() {
 }
 
 function MyTradeDetail() {
-  const goBack = useBackTo("/trade/list");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const backQuery = listBackQuery(searchParams);
+  const goBack = useBackTo(
+    backQuery ? `/trade/list?${backQuery}` : "/trade/list",
+  );
   const tradeId = searchParams.get("room");
   const trade = useTradeDetail(tradeId);
   const title = trade.data?.title ?? "";
@@ -50,6 +55,7 @@ function MyTradeDetail() {
   const [isDeletedOpen, setIsDeletedOpen] = useState(false);
   const [isGoneOpen, setIsGoneOpen] = useState(false);
   const [isAcceptedOpen, setIsAcceptedOpen] = useState(false);
+  const [isCommentDeletedOpen, setIsCommentDeletedOpen] = useState(false);
   const {
     mutate: deleteTrade,
     isPending: isDeleting,
@@ -58,8 +64,17 @@ function MyTradeDetail() {
   } = useDeleteTrade();
 
   const { mutateAsync: acceptTradeComment } = useAcceptTradeComment();
+  const { mutateAsync: cancelTradeComment } = useDeleteTradeComment();
 
-  const deleteComment = () => {};
+  const deleteComment = (commentId: number | string) => {
+    if (tradeId === null) {
+      return Promise.reject(
+        new UserFacingError("거래 정보를 찾을 수 없습니다."),
+      );
+    }
+
+    return cancelTradeComment({ tradeId, commentId: String(commentId) });
+  };
 
   const acceptComment = (commentId: number | string) => {
     if (tradeId === null) {
@@ -119,6 +134,7 @@ function MyTradeDetail() {
             <CommentList
               comments={comments}
               onDelete={deleteComment}
+              onDeleteDone={() => setIsCommentDeletedOpen(true)}
               onAccept={isMyTrade ? acceptComment : undefined}
               onAcceptDone={() => setIsAcceptedOpen(true)}
             />
@@ -163,6 +179,13 @@ function MyTradeDetail() {
         title="삭제되었습니다"
         text="거래 글이 사라졌어요"
         onDone={() => router.push("/trade/list")}
+      />
+
+      <ResultModal
+        isOpen={isCommentDeletedOpen}
+        title="삭제되었습니다"
+        text="댓글이 사라졌어요"
+        onDone={() => setIsCommentDeletedOpen(false)}
       />
 
       <ResultModal

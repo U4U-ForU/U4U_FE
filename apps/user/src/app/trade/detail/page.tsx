@@ -27,6 +27,7 @@ import {
   useTradeDetail,
 } from "@/src/features/trade/model/detail/useTradeDetail";
 import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
+import { listBackQuery } from "@/src/features/trade/model/list/listBackQuery";
 import { toTradeItems } from "@/src/features/trade/model/tradeItems";
 import {
   getCreateTradeCommentErrorMessage,
@@ -50,8 +51,9 @@ function TradeDetail() {
   const tradeId = searchParams.get("room");
   const isMissingTrade = tradeId === null;
   const trade = useTradeDetail(tradeId);
+  const backQuery = listBackQuery(searchParams);
   const goBack = useBackTo(
-    searchParams.get("from") === "inventory" ? "/inventory" : "/trade/list",
+    backQuery ? `/trade/list?${backQuery}` : "/trade/list",
   );
   const comments = useMemo(
     () => (trade.data ? toDealComments(trade.data.comments) : []),

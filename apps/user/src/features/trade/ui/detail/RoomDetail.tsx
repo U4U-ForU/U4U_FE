@@ -125,6 +125,8 @@ const Wrapper = styled.div`
 `;
 
 const Title = styled.div`
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--gray-700, #504a4c);
   font-family: "Cafe24 Ssurround";
   font-size: 20px;

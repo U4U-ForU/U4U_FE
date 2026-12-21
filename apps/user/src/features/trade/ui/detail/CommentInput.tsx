@@ -3,10 +3,11 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import type { InventoryItem } from "@/src/entities/item/model/types";
-import { itemImageSrc } from "@/src/shared/lib/itemImage";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 
 interface CommentInputProps {
   items: InventoryItem[];
+  maxCount: number;
   onOpenPicker: () => void;
   onRemove?: (index: number) => void;
   onSend?: () => void;
@@ -14,6 +15,7 @@ interface CommentInputProps {
 
 export default function CommentInput({
   items,
+  maxCount,
   onOpenPicker,
   onRemove,
   onSend,
@@ -24,33 +26,29 @@ export default function CommentInput({
   return (
     <Wrapper onClick={onOpenPicker}>
       <Input>
-        {items.length === 0 ? (
-          <Placeholder type="button">거래할 아이템을 선택하세요</Placeholder>
-        ) : (
-          items.map((item, index) => (
-            <SelectedItem
-              key={`${item.id}-${index}`}
-              as={isRemovable ? "button" : "div"}
-              type={isRemovable ? "button" : undefined}
-              aria-label={isRemovable ? `${item.name} 빼기` : undefined}
-              onClick={
-                isRemovable
-                  ? (event) => {
-                      event.stopPropagation();
-                      onRemove?.(index);
-                    }
-                  : undefined
-              }
-              $isRemovable={isRemovable}
-            >
-              <Image
-                src={itemImageSrc(item.imageUrl)}
-                width={44}
-                height={44}
-                alt=""
-              />
-            </SelectedItem>
-          ))
+        {items.map((item, index) => (
+          <SelectedItem
+            key={`${item.id}-${index}`}
+            as={isRemovable ? "button" : "div"}
+            type={isRemovable ? "button" : undefined}
+            aria-label={isRemovable ? `${item.name} 빼기` : undefined}
+            onClick={
+              isRemovable
+                ? (event) => {
+                    event.stopPropagation();
+                    onRemove?.(index);
+                  }
+                : undefined
+            }
+            $isRemovable={isRemovable}
+          >
+            <SelectedItemImage imageUrl={item.imageUrl} />
+          </SelectedItem>
+        ))}
+        {items.length < maxCount && (
+          <AddButton type="button" aria-label="아이템 추가">
+            <Image src="/img/addImg.svg" width={44} height={44} alt="" />
+          </AddButton>
         )}
       </Input>
       <Bottom>
@@ -72,6 +70,20 @@ export default function CommentInput({
         </SendButton>
       </Bottom>
     </Wrapper>
+  );
+}
+
+function SelectedItemImage({ imageUrl }: { imageUrl?: string }) {
+  const image = useItemImage(imageUrl);
+
+  return (
+    <Image
+      src={image.src}
+      width={44}
+      height={44}
+      alt=""
+      onError={image.onError}
+    />
   );
 }
 
@@ -98,13 +110,9 @@ const SendButton = styled.button`
 
 const Input = styled.div`
   display: grid;
-  align-content: start;
   grid-template-columns: repeat(5, 44px);
-  min-height: 74px;
   gap: 8px;
-  align-items: center;
-  align-self: stretch;
-  margin-bottom: 10px;
+  width: fit-content;
 `;
 
 const Wrapper = styled.div`
@@ -122,19 +130,14 @@ const Wrapper = styled.div`
   background: #fff;
 `;
 
-const Placeholder = styled.button`
-  grid-column: 1 / -1;
+const AddButton = styled.button`
+  display: flex;
   padding: 0;
+  flex-shrink: 0;
   border: none;
   background: transparent;
-  text-align: left;
   cursor: pointer;
-  color: var(--gray-600, #8e8889);
-  font-family: Pretendard;
-  font-size: var(--typo-body-small, 14px);
-  font-style: normal;
-  font-weight: 400;
-  line-height: 150%;
+  -webkit-tap-highlight-color: transparent;
 `;
 
 const SelectedItem = styled.button<{ $isRemovable: boolean }>`

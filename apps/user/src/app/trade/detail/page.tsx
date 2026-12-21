@@ -16,23 +16,18 @@ import { useSearchParams } from "next/navigation";
 import Page from "@/src/shared/ui/PageFrame";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   getInventoryErrorMessage,
-  INVENTORY_QUERY_KEY,
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
 import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
 import ListError from "@/src/shared/ui/ListError";
 import {
   getTradeDetailErrorMessage,
-  tradeDetailQueryKey,
   useTradeDetail,
 } from "@/src/features/trade/model/detail/useTradeDetail";
 import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
 import { toTradeItems } from "@/src/features/trade/model/tradeItems";
-import { MY_COMMENTED_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyCommentedTrades";
-import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
 import {
   getCreateTradeCommentErrorMessage,
   useCreateTradeComment,
@@ -40,6 +35,7 @@ import {
 import { useDeleteTradeComment } from "@/src/features/trade/model/detail/useDeleteTradeComment";
 
 const MAX_SELECTED_ITEMS = 10;
+const MISSING_TRADE_MESSAGE = "거래 정보를 찾을 수 없습니다.";
 
 export default function Detail() {
   return (
@@ -52,6 +48,7 @@ export default function Detail() {
 function TradeDetail() {
   const searchParams = useSearchParams();
   const tradeId = searchParams.get("room");
+  const isMissingTrade = tradeId === null;
   const trade = useTradeDetail(tradeId);
   const goBack = useBackTo(
     searchParams.get("from") === "inventory" ? "/inventory" : "/trade/list",
@@ -73,8 +70,8 @@ function TradeDetail() {
     () => (inventory.data ? toPickerItems(inventory.data) : []),
     [inventory.data],
   );
-  const queryClient = useQueryClient();
   const hasProposed = comments.some(({ isMine }) => isMine);
+  const isProposeDisabled = hasProposed || isMissingTrade;
   const {
     mutate: createComment,
     isPending: isSending,
@@ -92,31 +89,26 @@ function TradeDetail() {
   const removeItem = (index: number) =>
     setSelectedItems((prev) => prev.filter((_, i) => i !== index));
 
-  const refreshTradeLists = () => {
-    queryClient.invalidateQueries({ queryKey: tradeDetailQueryKey(tradeId) });
-    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
-    queryClient.invalidateQueries({
-      queryKey: MY_COMMENTED_TRADES_QUERY_KEY,
-    });
-  };
-
   const deleteComment = (commentId: number | string) => {
     if (tradeId === null) {
-      return Promise.reject(
-        new UserFacingError("거래 정보를 찾을 수 없습니다."),
-      );
+      return Promise.reject(new UserFacingError(MISSING_TRADE_MESSAGE));
     }
 
-    return cancelTradeComment(
-      { tradeId, commentId: String(commentId) },
-      { onSuccess: refreshTradeLists },
-    );
+    return cancelTradeComment({ tradeId, commentId: String(commentId) });
   };
 
   const startProposing = () => {
     setIsProposing(true);
     setIsSheetOpen(true);
+  };
+
+  const proposeOrSend = () => {
+    if (isProposing && selectedItems.length > 0) {
+      setIsSendConfirmOpen(true);
+      return;
+    }
+
+    startProposing();
   };
 
   const sendProposal = () => {
@@ -137,7 +129,8 @@ function TradeDetail() {
       <Header title="거래 상세" onBackPress={goBack} />
 
       <Content $liftedDvh={isSheetOpen ? SHEET_HALF_HEIGHT_DVH : 0}>
-        {trade.error && (
+        {isMissingTrade && <ListError message={MISSING_TRADE_MESSAGE} inline />}
+        {!isMissingTrade && trade.error && (
           <ListError
             message={getTradeDetailErrorMessage(trade.error)}
             isRetrying={trade.isFetching}
@@ -145,11 +138,12 @@ function TradeDetail() {
             inline
           />
         )}
-        {(trade.data || !trade.error) && (
+        {!isMissingTrade && (trade.data || !trade.error) && (
           <RoomDetail
             title={trade.data?.title ?? ""}
             date={formatDate(trade.data?.createdAt)}
-            writer={trade.data?.authorNickname ?? ""}
+            nickname={trade.data?.authorNickname ?? ""}
+            loginId={trade.data?.authorLoginId ?? ""}
             text=""
             items={trade.data?.items ?? []}
             commentCount={comments.length}
@@ -158,6 +152,7 @@ function TradeDetail() {
               <InputAnchor ref={inputRef}>
                 <CommentInput
                   items={selectedItems}
+                  maxCount={MAX_SELECTED_ITEMS}
                   onOpenPicker={() => setIsSheetOpen(true)}
                   onRemove={isSheetOpen ? removeItem : undefined}
                   onSend={() => setIsSendConfirmOpen(true)}
@@ -175,14 +170,14 @@ function TradeDetail() {
 
       <CreateButton
         text="거래 제안하기"
-        disabled={hasProposed}
-        fontColor={hasProposed ? "#B3AEAF" : "white"}
-        backgroundColor={hasProposed ? "#E0DDDD" : "#FFD0D0"}
-        borderColor={hasProposed ? "white" : "#DFAFAF"}
-        fontBorderColor={hasProposed ? "none" : "#A75959"}
+        disabled={isProposeDisabled}
+        fontColor={isProposeDisabled ? "#B3AEAF" : "white"}
+        backgroundColor={isProposeDisabled ? "#E0DDDD" : "#FFD0D0"}
+        borderColor={isProposeDisabled ? "white" : "#DFAFAF"}
+        fontBorderColor={isProposeDisabled ? "none" : "#A75959"}
         boxShadow={false}
         type="button"
-        onClick={startProposing}
+        onClick={proposeOrSend}
       />
 
       <ItemPickerSheet
@@ -226,7 +221,6 @@ function TradeDetail() {
             { tradeId, items: toTradeItems(selectedItems) },
             {
               onSuccess: () => {
-                refreshTradeLists();
                 setIsSendConfirmOpen(false);
                 sendProposal();
               },

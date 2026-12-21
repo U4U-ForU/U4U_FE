@@ -4,7 +4,6 @@ import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import Header from "@/src/shared/ui/Header";
 import RoomDetail from "@/src/features/trade/ui/detail/RoomDetail";
 import CommentList from "@/src/features/trade/ui/detail/CommentList";
@@ -19,15 +18,11 @@ import {
   useTradeDetail,
 } from "@/src/features/trade/model/detail/useTradeDetail";
 import { toDealComments } from "@/src/features/trade/model/detail/tradeComments";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import {
   getDeleteTradeErrorMessage,
   useDeleteTrade,
 } from "@/src/features/trade/model/detail/useDeleteTrade";
 import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
-import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
-import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
-import { CURRENCY_QUERY_KEY } from "@/src/entities/user/model/useCurrency";
 import { useAcceptTradeComment } from "@/src/features/trade/model/detail/useAcceptTradeComment";
 
 export default function MyDetail() {
@@ -55,7 +50,6 @@ function MyTradeDetail() {
   const [isDeletedOpen, setIsDeletedOpen] = useState(false);
   const [isGoneOpen, setIsGoneOpen] = useState(false);
   const [isAcceptedOpen, setIsAcceptedOpen] = useState(false);
-  const queryClient = useQueryClient();
   const {
     mutate: deleteTrade,
     isPending: isDeleting,
@@ -64,12 +58,6 @@ function MyTradeDetail() {
   } = useDeleteTrade();
 
   const { mutateAsync: acceptTradeComment } = useAcceptTradeComment();
-
-  const refreshTrades = () => {
-    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: MY_TRADES_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
-  };
 
   const deleteComment = () => {};
 
@@ -80,15 +68,7 @@ function MyTradeDetail() {
       );
     }
 
-    return acceptTradeComment(
-      { tradeId, commentId: String(commentId) },
-      {
-        onSuccess: () => {
-          refreshTrades();
-          queryClient.invalidateQueries({ queryKey: CURRENCY_QUERY_KEY });
-        },
-      },
-    );
+    return acceptTradeComment({ tradeId, commentId: String(commentId) });
   };
 
   return (
@@ -113,7 +93,8 @@ function MyTradeDetail() {
           <RoomDetail
             title={title}
             date={formatDate(trade.data?.createdAt)}
-            writer={trade.data?.authorNickname ?? ""}
+            nickname={trade.data?.authorNickname ?? ""}
+            loginId={trade.data?.authorLoginId ?? ""}
             text=""
             items={trade.data?.items ?? []}
             commentCount={comments.length}
@@ -164,14 +145,12 @@ function MyTradeDetail() {
 
           deleteTrade(tradeId, {
             onSuccess: () => {
-              refreshTrades();
               setIsDeleteOpen(false);
               setIsDeletedOpen(true);
             },
             onError: (deleteFailure) => {
               if (!isTradeGoneError(deleteFailure)) return;
 
-              refreshTrades();
               setIsDeleteOpen(false);
               setIsGoneOpen(true);
             },

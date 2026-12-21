@@ -100,7 +100,7 @@ export default function PostMenu({ onEdit, onDelete }: PostMenuProps) {
 
 const Wrapper = styled.div`
   position: relative;
-  align-self: flex-end;
+  flex-shrink: 0;
 `;
 
 const Trigger = styled.button`

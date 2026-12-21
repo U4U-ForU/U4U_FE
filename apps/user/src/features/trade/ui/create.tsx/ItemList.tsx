@@ -3,7 +3,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import type { InventoryItem } from "@/src/entities/item/model/types";
-import { itemImageSrc } from "@/src/shared/lib/itemImage";
+import { useItemImage } from "@/src/shared/lib/useItemImage";
 
 interface ItemListProps {
   items: InventoryItem[];
@@ -38,12 +38,7 @@ export default function ItemList({
           }
           $isRemovable={isSheetOpen}
         >
-          <Image
-            src={itemImageSrc(item.imageUrl)}
-            width={50}
-            height={50}
-            alt=""
-          />
+          <SelectedItemImage imageUrl={item.imageUrl} />
         </SelectedItem>
       ))}
       {items.length < maxCount && (
@@ -52,6 +47,20 @@ export default function ItemList({
         </AddButton>
       )}
     </InputItems>
+  );
+}
+
+function SelectedItemImage({ imageUrl }: { imageUrl?: string }) {
+  const image = useItemImage(imageUrl);
+
+  return (
+    <Image
+      src={image.src}
+      width={50}
+      height={50}
+      alt=""
+      onError={image.onError}
+    />
   );
 }
 

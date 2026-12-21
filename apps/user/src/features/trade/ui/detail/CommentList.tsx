@@ -42,5 +42,4 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-self: stretch;
   gap: 12px;
-  margin-top: 20px;
 `;

@@ -6,7 +6,8 @@ import type { DealRoomItem } from "../../model/list/types";
 interface RoomDetailProps {
   title: string;
   date: string;
-  writer: string;
+  nickname: string;
+  loginId: string;
   text: string;
   items: DealRoomItem[];
   commentCount: number;
@@ -17,7 +18,8 @@ interface RoomDetailProps {
 export default function RoomDetail({
   title,
   date,
-  writer,
+  nickname,
+  loginId,
   text,
   items,
   commentCount,
@@ -26,15 +28,27 @@ export default function RoomDetail({
 }: RoomDetailProps) {
   return (
     <Wrapper>
-      {menu}
-      <Title>{title}</Title>
-      <Info>
-        <InfoDetail>{date}</InfoDetail>
-        <InfoDetail>@{writer}</InfoDetail>
-      </Info>
-      {text && <Text>{text}</Text>}
-      <DealItemList items={items} showAll />
+      <TopInfo>
+        <TitleBlock>
+          <TitleRow>
+            <Title>{title}</Title>
+            {menu}
+          </TitleRow>
+          <InfoDetail>
+            {nickname}
+            {loginId && ` (@${loginId})`}
+          </InfoDetail>
+        </TitleBlock>
+
+        {text && <Text>{text}</Text>}
+
+        <DealItemList items={items} showAll />
+      </TopInfo>
+      
+      <InfoDetail>{date}</InfoDetail>
+
       <CommentCount>댓글 {commentCount}개</CommentCount>
+
       {children}
     </Wrapper>
   );
@@ -54,11 +68,9 @@ const CommentCount = styled.div`
   padding: var(--space-6, 6px);
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
   align-self: stretch;
   border-top: 1px solid var(--gray-400, #d0cccc);
   border-bottom: 1px solid var(--gray-400, #d0cccc);
-  margin: 20px 0 0;
 `;
 
 const Text = styled.div`
@@ -70,19 +82,29 @@ const Text = styled.div`
   font-style: normal;
   font-weight: 400;
   line-height: 150%; /* 24px */
-  margin: 12px 0px;
   color: var(--gray-700, #504a4c);
 `;
 
-const Info = styled.div`
+const TitleBlock = styled.div`
+  align-self: stretch;
+`;
+
+const TitleRow = styled.div`
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const TopInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: start;
 `;
 
 const InfoDetail = styled.div`
   color: var(--gray-600, #8e8889);
-  text-align: center;
 
   /* body/body-small */
   font-family: Pretendard;
@@ -95,6 +117,7 @@ const InfoDetail = styled.div`
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
+  gap: var(--space-20, 20px);
   width: 353px;
   padding: var(--space-20, 20px);
   border-radius: var(--radius-md, 12px);

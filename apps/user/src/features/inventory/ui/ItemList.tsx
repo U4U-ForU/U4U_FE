@@ -93,16 +93,10 @@ function SelectedItemModal({ item, filter, onClose }: SelectedItemModalProps) {
     description = getItemDetailErrorMessage(error);
   }
 
-  const goToTrade = () => {
-    if (isReserved) {
-      router.push("/trade/detail?from=inventory");
-      return;
-    }
-
+  const goToTrade = () =>
     router.push(
       `/trade/list?from=inventory&filter=${encodeURIComponent(filter)}`,
     );
-  };
 
   return (
     <ItemModal

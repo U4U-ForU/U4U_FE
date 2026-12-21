@@ -2,8 +2,8 @@ import styled from "@emotion/styled";
 
 interface ListErrorProps {
   message: string;
-  isRetrying: boolean;
-  onRetry: () => void;
+  isRetrying?: boolean;
+  onRetry?: () => void;
   inline?: boolean;
 }
 
@@ -16,9 +16,11 @@ export default function ListError({
   return (
     <Wrapper role="alert" $inline={inline}>
       <Message>{message}</Message>
-      <RetryButton type="button" onClick={onRetry} disabled={isRetrying}>
-        {isRetrying ? "다시 불러오는 중" : "다시 시도"}
-      </RetryButton>
+      {onRetry && (
+        <RetryButton type="button" onClick={onRetry} disabled={isRetrying}>
+          {isRetrying ? "다시 불러오는 중" : "다시 시도"}
+        </RetryButton>
+      )}
     </Wrapper>
   );
 }

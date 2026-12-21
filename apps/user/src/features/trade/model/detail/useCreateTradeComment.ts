@@ -1,8 +1,12 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createErrorMessage, TOO_MANY_REQUESTS_MESSAGE } from "@u4u/shared";
 import { createTradeComment } from "../../api/trade";
+import { INVENTORY_QUERY_KEY } from "@/src/features/inventory/model/useInventory";
+import { TRADES_QUERY_KEY } from "../list/useTrades";
+import { MY_COMMENTED_TRADES_QUERY_KEY } from "../list/useMyCommentedTrades";
+import { tradeDetailQueryKey } from "./useTradeDetail";
 
 export const getCreateTradeCommentErrorMessage = createErrorMessage({
   status: {
@@ -16,5 +20,18 @@ export const getCreateTradeCommentErrorMessage = createErrorMessage({
   fallback: "거래 제안 전송에 실패했습니다. 잠시 후 다시 시도해주세요.",
 });
 
-export const useCreateTradeComment = () =>
-  useMutation({ mutationFn: createTradeComment });
+export const useCreateTradeComment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createTradeComment,
+    onSuccess: (_result, { tradeId }) => {
+      queryClient.invalidateQueries({ queryKey: tradeDetailQueryKey(tradeId) });
+      queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
+      queryClient.invalidateQueries({
+        queryKey: MY_COMMENTED_TRADES_QUERY_KEY,
+      });
+    },
+  });
+};

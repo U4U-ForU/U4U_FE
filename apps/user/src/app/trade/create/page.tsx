@@ -5,17 +5,14 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemList from "@/src/features/trade/ui/create.tsx/ItemList";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
 import {
   getInventoryErrorMessage,
-  INVENTORY_QUERY_KEY,
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import { toTradeItems } from "@/src/features/trade/model/tradeItems";
 import {
   getCreateTradeErrorMessage,
@@ -42,7 +39,6 @@ export default function Detail() {
   const [roomName, setRoomName] = useState("");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCreatedOpen, setIsCreatedOpen] = useState(false);
-  const queryClient = useQueryClient();
   const {
     data: inventoryItems,
     isFetching: isInventoryFetching,
@@ -144,12 +140,6 @@ export default function Detail() {
             },
             {
               onSuccess: () => {
-                queryClient.invalidateQueries({
-                  queryKey: INVENTORY_QUERY_KEY,
-                });
-                queryClient.invalidateQueries({
-                  queryKey: MY_TRADES_QUERY_KEY,
-                });
                 setIsConfirmOpen(false);
                 setIsCreatedOpen(true);
               },

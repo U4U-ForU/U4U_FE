@@ -5,7 +5,6 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@u4u/ui";
 import { useSafeBack } from "@/src/shared/lib/useSafeBack";
@@ -13,10 +12,7 @@ import PageFrame from "@/src/shared/ui/PageFrame";
 import TitleInput from "@/src/shared/ui/TitleInput";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MY_TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useMyTrades";
 import { isTradeGoneError } from "@/src/features/trade/model/detail/tradeGone";
-import { tradeDetailQueryKey } from "@/src/features/trade/model/detail/useTradeDetail";
-import { TRADES_QUERY_KEY } from "@/src/features/trade/model/list/useTrades";
 import {
   getUpdateTradeTitleErrorMessage,
   useUpdateTradeTitle,
@@ -41,19 +37,12 @@ function EditTitle() {
 
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isGoneOpen, setIsGoneOpen] = useState(false);
-  const queryClient = useQueryClient();
   const {
     mutate: updateTitle,
     isPending: isUpdating,
     error: updateError,
     reset: resetUpdate,
   } = useUpdateTradeTitle();
-
-  const refreshTrade = () => {
-    queryClient.invalidateQueries({ queryKey: tradeDetailQueryKey(tradeId) });
-    queryClient.invalidateQueries({ queryKey: TRADES_QUERY_KEY });
-    queryClient.invalidateQueries({ queryKey: MY_TRADES_QUERY_KEY });
-  };
 
   const canEdit = title.trim() !== "" && tradeId !== null;
 
@@ -110,14 +99,12 @@ function EditTitle() {
             { tradeId, title: title.trim() },
             {
               onSuccess: () => {
-                refreshTrade();
                 setIsConfirmOpen(false);
                 router.push(`/trade/mytrade?room=${tradeId}`);
               },
               onError: (updateFailure) => {
                 if (!isTradeGoneError(updateFailure)) return;
 
-                refreshTrade();
                 setIsConfirmOpen(false);
                 setIsGoneOpen(true);
               },

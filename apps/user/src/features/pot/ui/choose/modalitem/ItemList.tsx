@@ -1,15 +1,16 @@
 import Item from "./Item";
 import styled from "@emotion/styled";
+import type { RecipeItem } from "@/src/features/pot/model/types";
 
 interface ItemListProps {
-  names: string[];
+  items: RecipeItem[];
 }
 
-export default function ItemList({ names }: ItemListProps) {
+export default function ItemList({ items }: ItemListProps) {
   return (
     <SubItems>
-      {names.map((name, index) => (
-        <Item key={`${name}-${index}`} name={name} />
+      {items.map((item, index) => (
+        <Item key={`${item.itemId}-${index}`} item={item} />
       ))}
     </SubItems>
   );

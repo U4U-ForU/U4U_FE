@@ -1,16 +1,18 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
+import ItemImage from "@/src/shared/ui/ItemImage";
+import type { RecipeItem } from "@/src/features/pot/model/types";
 
 interface ChooseBoxProps {
-  resultName: string;
-  materialNames: string[];
+  result: RecipeItem;
+  materials: RecipeItem[];
   selected?: boolean;
   onClick?: () => void;
 }
 
 export default function ChooseBox({
-  resultName,
-  materialNames,
+  result,
+  materials,
   selected = false,
   onClick,
 }: ChooseBoxProps) {
@@ -22,17 +24,12 @@ export default function ChooseBox({
       $selected={selected}
     >
       <Top>
-        <ItemName>{resultName}</ItemName>
+        <ItemName>{result.name}</ItemName>
         {selected && <Select>선택됨</Select>}
       </Top>
 
       <Center>
-        <Image
-          src={"/tempImg/tempItemImg.png"}
-          width={100}
-          height={100}
-          alt="최종 이미지"
-        />
+        <ItemImage imageUrl={result.imageUrl} size={100} alt="최종 이미지" />
 
         <Image
           src={"/icon/location.svg"}
@@ -42,13 +39,12 @@ export default function ChooseBox({
         />
 
         <ImageWrapper>
-          {materialNames.map((name, index) => (
-            <Image
-              key={`${name}-${index}`}
-              src={"/tempImg/tempItemImg.png"}
-              width={50}
-              height={50}
-              alt={name}
+          {materials.map((material, index) => (
+            <ItemImage
+              key={`${material.itemId}-${index}`}
+              imageUrl={material.imageUrl}
+              size={50}
+              alt={material.name}
             />
           ))}
         </ImageWrapper>

@@ -14,6 +14,10 @@ import {
   useInventory,
 } from "@/src/features/inventory/model/useInventory";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
+import {
+  getMixErrorMessage,
+  useMix,
+} from "@/src/features/itemmix/model/useMix";
 import MixModal from "@/src/features/itemmix/ui/modal/MixModal";
 import ItemMixSuccess from "@/src/features/itemmix/ui/modal/itemMixSuccess";
 import Page from "@/src/shared/ui/PageFrame";
@@ -36,6 +40,7 @@ export default function Itemmix() {
   } = useItemSlots(4);
 
   const inventory = useInventory();
+  const mix = useMix();
 
   const pickerItems = useMemo(
     () => (inventory.data ? toPickerItems(inventory.data) : []),
@@ -44,6 +49,23 @@ export default function Itemmix() {
   const [mixStep, setMixStep] = useState<"idle" | "mixing" | "success">("idle");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const resetMixStep = () => setMixStep("idle");
+
+  const closeConfirm = () => {
+    mix.reset();
+    setIsConfirmOpen(false);
+  };
+
+  const confirmMix = () => {
+    mix.mutate(
+      { materialItemIds: selectedItems.map((item) => String(item.id)) },
+      {
+        onSuccess: () => {
+          setIsConfirmOpen(false);
+          setMixStep("mixing");
+        },
+      },
+    );
+  };
 
   return (
     <Page>
@@ -88,11 +110,10 @@ export default function Itemmix() {
         text="섞기 시작하면 넣은 아이템은"
         text2="되돌릴 수 없습니다."
         confirmText="섞기"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
-          setIsConfirmOpen(false);
-          setMixStep("mixing");
-        }}
+        confirmDisabled={mix.isPending}
+        errorMessage={mix.error ? getMixErrorMessage(mix.error) : ""}
+        onCancel={closeConfirm}
+        onConfirm={confirmMix}
       />
 
       <MixModal

@@ -21,7 +21,7 @@ import useUpdateRecipe, {
   getUpdateRecipeErrorMessage,
 } from "@/src/hooks/recipe/useUpdateRecipe";
 import CheckModal from "@/src/components/submit/modal/CheckModal";
-import ResultModal from "@/src/components/submit/modal/ResultModal";
+import { toast } from "sonner";
 import { useState } from "react";
 
 export default function Page() {
@@ -60,7 +60,6 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
   const updateRecipe = useUpdateRecipe();
   const [isCheckOpen, setIsCheckOpen] = useState(false);
-  const [isDoneOpen, setIsDoneOpen] = useState(false);
 
   const {
     result,
@@ -90,7 +89,8 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
       {
         onSuccess: () => {
           setIsCheckOpen(false);
-          setIsDoneOpen(true);
+          toast.success("수정됐습니다!");
+          router.push("/recipes");
         },
       },
     );
@@ -135,7 +135,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
         <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
       </Wrapper>
 
-      {isCheckOpen && !isDoneOpen && (
+      {isCheckOpen && (
         <CheckModal
           type="수정"
           target="조합법"
@@ -149,10 +149,6 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
           onCancel={closeCheck}
           onConfirm={submit}
         />
-      )}
-
-      {isDoneOpen && (
-        <ResultModal type="수정" onConfirm={() => router.push("/recipes")} />
       )}
     </>
   );

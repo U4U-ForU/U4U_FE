@@ -12,7 +12,6 @@ import ItemDetailModal from "./ItemDetailModal";
 import ItemTitle from "./modalItem/ItemTitle";
 import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal, { type CheckType } from "./CheckModal";
-import ResultModal from "./ResultModal";
 import { formatDate } from "@u4u/shared";
 import useApproveSubmitItem, {
   getApproveSubmitItemErrorMessage,
@@ -25,10 +24,12 @@ import useRejectSubmitItem, {
 } from "@/src/hooks/submit/useRejectSubmitItem";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 interface SubmitAction {
   isPending: boolean;
   errorMessage: string;
+  successMessage: string;
   run: (submissionId: string, onDone: () => void) => void;
   reset: () => void;
 }
@@ -53,7 +54,6 @@ export default function PendingModal({
   const titleId = useId();
   const router = useRouter();
   const [checkType, setCheckType] = useState<CheckType | null>(null);
-  const [resultType, setResultType] = useState<CheckType | null>(null);
   const submittedAt = formatDate(detail?.createdAt ?? item?.createdAt);
   const submitter = detail?.submitterLoginId ?? item?.submitterLoginId;
   const submissionId = detail?.submissionId ?? item?.submissionId;
@@ -67,6 +67,7 @@ export default function PendingModal({
       errorMessage: approve.error
         ? getApproveSubmitItemErrorMessage(approve.error)
         : "",
+      successMessage: "아이템이 승인됐습니다!",
       run: (id, onDone) => approve.mutate(id, { onSuccess: onDone }),
       reset: approve.reset,
     },
@@ -75,6 +76,7 @@ export default function PendingModal({
       errorMessage: combine.error
         ? getCombineSubmitItemErrorMessage(combine.error)
         : "",
+      successMessage: "조합 아이템으로 등록됐습니다!",
       run: (id, onDone) => combine.mutate(id, { onSuccess: onDone }),
       reset: combine.reset,
     },
@@ -83,6 +85,7 @@ export default function PendingModal({
       errorMessage: reject.error
         ? getRejectSubmitItemErrorMessage(reject.error)
         : "",
+      successMessage: "아이템이 거절됐습니다!",
       run: (id, onDone) => reject.mutate(id, { onSuccess: onDone }),
       reset: reject.reset,
     },
@@ -93,12 +96,6 @@ export default function PendingModal({
   const closeCheck = () => {
     action?.reset();
     setCheckType(null);
-  };
-
-  const confirmResult = () => {
-    onClose();
-
-    if (resultType === "등록") router.push("/recipes");
   };
 
   const handleConfirm = () => {
@@ -112,7 +109,17 @@ export default function PendingModal({
 
     action.run(submissionId, () => {
       setCheckType(null);
-      setResultType(checkType);
+      onClose();
+
+      toast.success(action.successMessage, {
+        action:
+          checkType === "등록"
+            ? {
+                label: "조합법 관리",
+                onClick: () => router.push("/recipes"),
+              }
+            : undefined,
+      });
     });
   };
 
@@ -124,22 +131,14 @@ export default function PendingModal({
       status={status}
       imageUrl={detail?.imageUrl ?? item?.imageUrl}
       overlay={
-        resultType ? (
-          <ResultModal
-            type={resultType}
-            onConfirm={confirmResult}
-            onDismiss={onClose}
+        checkType && (
+          <CheckModal
+            type={checkType}
+            isPending={action?.isPending ?? false}
+            errorMessage={action?.errorMessage ?? ""}
+            onCancel={closeCheck}
+            onConfirm={handleConfirm}
           />
-        ) : (
-          checkType && (
-            <CheckModal
-              type={checkType}
-              isPending={action?.isPending ?? false}
-              errorMessage={action?.errorMessage ?? ""}
-              onCancel={closeCheck}
-              onConfirm={handleConfirm}
-            />
-          )
         )
       }
     >

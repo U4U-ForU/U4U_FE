@@ -16,14 +16,13 @@ import useCreateRecipe, {
   getCreateRecipeErrorMessage,
 } from "@/src/hooks/recipe/useCreateRecipe";
 import CheckModal from "@/src/components/submit/modal/CheckModal";
-import ResultModal from "@/src/components/submit/modal/ResultModal";
+import { toast } from "sonner";
 import { useState } from "react";
 
 export default function Page() {
   const router = useRouter();
   const createRecipe = useCreateRecipe();
   const [isCheckOpen, setIsCheckOpen] = useState(false);
-  const [isDoneOpen, setIsDoneOpen] = useState(false);
 
   const {
     result,
@@ -52,7 +51,8 @@ export default function Page() {
       {
         onSuccess: () => {
           setIsCheckOpen(false);
-          setIsDoneOpen(true);
+          toast.success("추가됐습니다!");
+          router.push("/recipes");
         },
       },
     );
@@ -99,7 +99,7 @@ export default function Page() {
         <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
       </Wrapper>
 
-      {isCheckOpen && !isDoneOpen && (
+      {isCheckOpen && (
         <CheckModal
           type="추가"
           target="조합법"
@@ -113,10 +113,6 @@ export default function Page() {
           onCancel={closeCheck}
           onConfirm={submit}
         />
-      )}
-
-      {isDoneOpen && (
-        <ResultModal type="추가" onConfirm={() => router.push("/recipes")} />
       )}
     </>
   );

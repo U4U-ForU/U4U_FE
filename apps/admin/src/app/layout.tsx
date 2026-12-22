@@ -4,6 +4,7 @@ import "./global.css";
 import QueryProvider from "./providers";
 import AuthGuard from "@/src/shared/ui/AuthGuard";
 import { NavStackTracker } from "@u4u/shared";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "U4U Admin",
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <QueryProvider>
           <NavStackTracker />
           <AuthGuard>{children}</AuthGuard>
+          <Toaster position="top-center" richColors />
         </QueryProvider>
       </body>
     </html>

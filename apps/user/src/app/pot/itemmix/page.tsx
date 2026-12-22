@@ -123,7 +123,11 @@ export default function Itemmix() {
           setMixStep("success");
         }}
       />
-      <ItemMixSuccess isOpen={mixStep === "success"} onClose={resetMixStep} />
+      <ItemMixSuccess
+        isOpen={mixStep === "success"}
+        item={mix.data?.resultItem}
+        onClose={resetMixStep}
+      />
     </Page>
   );
 }

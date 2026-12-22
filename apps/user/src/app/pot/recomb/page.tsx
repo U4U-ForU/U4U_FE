@@ -53,10 +53,17 @@ function Recombine() {
   const inventory = useInventory();
   const recombine = useRecombine();
 
-  const pickerItems = useMemo(
-    () => (inventory.data ? toPickerItems(inventory.data) : []),
-    [inventory.data],
-  );
+  const materials = recipe.data?.materials;
+
+  const pickerItems = useMemo(() => {
+    const items = inventory.data ? toPickerItems(inventory.data) : [];
+
+    if (!materials) return items;
+
+    const materialIds = materials.map((material) => material.itemId);
+
+    return items.filter((item) => materialIds.includes(String(item.id)));
+  }, [inventory.data, materials]);
 
   const {
     slots,
@@ -99,7 +106,12 @@ function Recombine() {
         onBackPress={() => router.push("/pot/recipechoice")}
       />
 
-      <ItemSlots slots={slots} onSlotClick={openPicker} onRemove={clearSlot} />
+      <ItemSlots
+        slots={slots}
+        hints={materials}
+        onSlotClick={openPicker}
+        onRemove={clearSlot}
+      />
 
       <Result>
         <ItemImage
@@ -177,7 +189,10 @@ function Recombine() {
       <ResultModal
         isOpen={isCompleteOpen}
         title="재조합 완료!"
-        text="인벤토리를 확인해보세요"
+        text={
+          recombine.data?.resultItem.name ?? "인벤토리를 확인해보세요"
+        }
+        imageUrl={recombine.data?.resultItem.imageUrl}
         onDone={() => router.push("/pot/recipechoice")}
       />
     </Page>

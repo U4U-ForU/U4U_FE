@@ -3,6 +3,8 @@ import Image from "next/image";
 import ModalParent from "@/src/shared/ui/modal/ModalParent";
 import { useTimeout } from "../../model/useTimeout";
 import { RESULT_MODAL_DURATION } from "@/src/shared/ui/modal/resultDuration";
+import ItemImage from "@/src/shared/ui/ItemImage";
+import type { MixResponseProps } from "../../api/type";
 
 const STARS = [
   { left: 235, top: 83, size: 74, rotate: 12 },
@@ -20,36 +22,50 @@ const CIRCLES = [
 
 interface ItemMixSuccessProps {
   isOpen: boolean;
+  item?: MixResponseProps["resultItem"];
   onClose?: () => void;
 }
 
 export default function ItemMixSuccess({
   isOpen,
+  item,
   onClose,
 }: ItemMixSuccessProps) {
   return (
     <ModalParent isOpen={isOpen} onClose={onClose}>
-      <SuccessContent onDone={onClose} />
+      <SuccessContent item={item} onDone={onClose} />
     </ModalParent>
   );
 }
 
-function SuccessContent({ onDone }: { onDone?: () => void }) {
+function SuccessContent({
+  item,
+  onDone,
+}: {
+  item?: MixResponseProps["resultItem"];
+  onDone?: () => void;
+}) {
   useTimeout(onDone, RESULT_MODAL_DURATION);
 
   return (
     <Wrapper role="status" aria-live="polite">
       <TitleArea>
         <Text>아이템 생성 완료</Text>
-        <SubText>인벤토리를 확인해보세요</SubText>
+        <SubText>
+          {item ? item.name : "인벤토리를 확인해보세요"}
+        </SubText>
       </TitleArea>
       <ImageWrapper>
-        <Image
-          src={"/img/item_mix_success.svg"}
-          width={280}
-          height={333}
-          alt="뽀유"
-        />
+        {item ? (
+          <ItemImage imageUrl={item.imageUrl} size={280} alt={item.name} />
+        ) : (
+          <Image
+            src={"/img/item_mix_success.svg"}
+            width={280}
+            height={333}
+            alt="뽀유"
+          />
+        )}
       </ImageWrapper>
       {STARS.map(({ left, top, size, rotate }) => (
         <Star

@@ -1,3 +1,5 @@
+import type { InventoryItemResponse } from "@/src/features/inventory/api/type";
+
 export interface RecipeItemResponseProps {
   itemId: string;
   name: string;
@@ -13,4 +15,13 @@ export interface RecipeResponseProps {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+}
+
+export interface RecombineRequestProps {
+  recipeId: string;
+}
+
+export interface RecombineResponseProps {
+  resultItem: InventoryItemResponse;
+  changedItems: InventoryItemResponse[];
 }

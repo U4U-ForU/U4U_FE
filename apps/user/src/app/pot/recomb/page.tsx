@@ -21,6 +21,10 @@ import {
   getRecipeErrorMessage,
   useRecipe,
 } from "@/src/features/pot/model/useRecipe";
+import {
+  getRecombineErrorMessage,
+  useRecombine,
+} from "@/src/features/pot/model/useRecombine";
 import ListError from "@/src/shared/ui/ListError";
 
 const MISSING_RECIPE_MESSAGE = "조합법 정보를 찾을 수 없습니다.";
@@ -47,6 +51,7 @@ function Recombine() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCompleteOpen, setIsCompleteOpen] = useState(false);
   const inventory = useInventory();
+  const recombine = useRecombine();
 
   const pickerItems = useMemo(
     () => (inventory.data ? toPickerItems(inventory.data) : []),
@@ -62,7 +67,28 @@ function Recombine() {
     closePicker,
     fillSlot,
     clearSlot,
+    clearAllSlots,
   } = useItemSlots();
+
+  const closeConfirm = () => {
+    recombine.reset();
+    setIsConfirmOpen(false);
+  };
+
+  const confirmRecombine = () => {
+    if (recipeId === null) return;
+
+    recombine.mutate(
+      { recipeId },
+      {
+        onSuccess: () => {
+          setIsConfirmOpen(false);
+          clearAllSlots();
+          setIsCompleteOpen(true);
+        },
+      },
+    );
+  };
 
   const canRecombine = isFull && recipe.data !== undefined;
 
@@ -140,11 +166,12 @@ function Recombine() {
         text="재조합 시 넣은 재료는 사라지며,"
         text2="조합된 아이템이 인벤토리에 지급됩니다."
         confirmText="재조합"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
-          setIsConfirmOpen(false);
-          setIsCompleteOpen(true);
-        }}
+        confirmDisabled={recombine.isPending}
+        errorMessage={
+          recombine.error ? getRecombineErrorMessage(recombine.error) : ""
+        }
+        onCancel={closeConfirm}
+        onConfirm={confirmRecombine}
       />
 
       <ResultModal

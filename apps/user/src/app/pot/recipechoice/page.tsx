@@ -4,10 +4,15 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import ChooseBoxList from "@/src/features/pot/ui/choose/ChooseBoxList";
 import ChooseModal from "@/src/features/pot/ui/choose/ChooseModal";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import {
@@ -22,6 +27,12 @@ export default function Itemmix() {
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const recipes = useRecipes();
+  const inventory = useInventory();
+
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
 
   const selectedRecipe =
     recipes.data?.find(({ id }) => id === selectedRecipeId) ?? null;
@@ -76,6 +87,17 @@ export default function Itemmix() {
         onClose={closePicker}
         onSelect={fillSlot}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
     </Page>
   );

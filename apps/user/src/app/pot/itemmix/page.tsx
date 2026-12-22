@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import ItemInputList from "@/src/features/itemmix/ui/itemInputList";
 import { Button } from "@u4u/ui";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import ListError from "@/src/shared/ui/ListError";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import MixModal from "@/src/features/itemmix/ui/modal/MixModal";
 import ItemMixSuccess from "@/src/features/itemmix/ui/modal/itemMixSuccess";
@@ -28,6 +34,13 @@ export default function Itemmix() {
     clearSlot,
     clearAllSlots,
   } = useItemSlots(4);
+
+  const inventory = useInventory();
+
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
   const [mixStep, setMixStep] = useState<"idle" | "mixing" | "success">("idle");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const resetMixStep = () => setMixStep("idle");
@@ -56,6 +69,17 @@ export default function Itemmix() {
         onClose={closePicker}
         onSelect={fillSlot}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
       <ConfirmModal
         isOpen={isConfirmOpen}

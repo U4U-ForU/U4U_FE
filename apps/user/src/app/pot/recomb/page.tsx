@@ -4,12 +4,17 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import ItemSlots from "@/src/features/pot/ui/ItemSlots";
 import ItemImage from "@/src/shared/ui/ItemImage";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
 import {
@@ -41,6 +46,12 @@ function Recombine() {
       : "";
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCompleteOpen, setIsCompleteOpen] = useState(false);
+  const inventory = useInventory();
+
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
 
   const {
     slots,
@@ -109,6 +120,17 @@ function Recombine() {
         onClose={closePicker}
         onSelect={fillSlot}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
 
       <ConfirmModal

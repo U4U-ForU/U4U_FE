@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
-import type { Recipe } from "./mock_recipes";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
+import type { Recipe } from "./recipe";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -13,7 +14,7 @@ export default function RecipeCard({ recipe, onSelect }: RecipeCardProps) {
       <ItemName>{recipe.result.name}</ItemName>
       <Bottom>
         <Image
-          src={"/tempImg/itemImg/itemImg.svg"}
+          src={itemImageSrc(recipe.result.imageUrl)}
           width={100}
           height={100}
           alt="결과 아이템"
@@ -25,10 +26,10 @@ export default function RecipeCard({ recipe, onSelect }: RecipeCardProps) {
           {recipe.ingredients.map((ingredient, idx) => (
             <Image
               key={idx}
-              src={"/tempImg/itemImg/itemImg.svg"}
+              src={itemImageSrc(ingredient.imageUrl)}
               width={50}
               height={50}
-              alt={ingredient}
+              alt={ingredient.name}
             />
           ))}
         </Ingredients>

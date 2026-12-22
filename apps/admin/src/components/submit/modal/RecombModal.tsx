@@ -16,7 +16,7 @@ import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal from "./CheckModal";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Recipe } from "../../recipes/mock_recipes";
+import type { Recipe } from "../../recipes/recipe";
 
 // TODO: 조합법 API 연동 후 실제 제출 시각·작성자로 교체
 const RECIPE_PLACEHOLDER = { date: "2026.11.11", userName: "maremare" };
@@ -56,7 +56,7 @@ export default function RecombModal({
       labelledBy={titleId}
       subText={status && reviewedText}
       status={status}
-      imageUrl={detail?.imageUrl ?? item?.imageUrl}
+      imageUrl={detail?.imageUrl ?? item?.imageUrl ?? recipe?.result.imageUrl}
       overlay={
         isDeleteCheckOpen && (
           <CheckModal
@@ -83,7 +83,11 @@ export default function RecombModal({
         {recipe && (
           <ImageWrapper>
             {recipe.ingredients.map((ingredient, idx) => (
-              <RecombItem key={idx} text={ingredient} />
+              <RecombItem
+                key={idx}
+                text={ingredient.name}
+                imageUrl={ingredient.imageUrl}
+              />
             ))}
           </ImageWrapper>
         )}

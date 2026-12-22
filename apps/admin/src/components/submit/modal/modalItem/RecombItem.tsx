@@ -1,15 +1,17 @@
 import Image from "next/image";
 import styled from "@emotion/styled";
+import { itemImageSrc } from "@/src/shared/lib/itemImage";
 
 interface RecombItemProps {
   text: string;
+  imageUrl?: string;
 }
 
-export default function RecombItem({ text }: RecombItemProps) {
+export default function RecombItem({ text, imageUrl }: RecombItemProps) {
   return (
     <Wrapper>
       <Image
-        src={"/tempImg/itemImg/itemImg.svg"}
+        src={itemImageSrc(imageUrl)}
         width={136}
         height={136}
         alt="재물 아이템"

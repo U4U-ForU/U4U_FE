@@ -8,14 +8,47 @@ import Inventory from "@/src/components/recipes/modify/inventory/Inventory";
 import InfoLine from "@/src/components/recipes/modify/main/InfoLine";
 import Inputs from "@/src/components/recipes/modify/main/input/Inputs";
 import Buttons from "@/src/components/recipes/modify/main/Buttons";
-import { findRecipe } from "@/src/components/recipes/mock_recipes";
+import type { Recipe } from "@/src/components/recipes/recipe";
+import useGetRecipes, {
+  getRecipesErrorMessage,
+} from "@/src/hooks/recipe/useGetRecipes";
 import { useRecipeSlots } from "@/src/components/recipes/modify/shared/useRecipeSlots";
 
 export default function Page() {
-  const router = useRouter();
   const { id } = useParams<{ id: string }>();
-  const recipe = findRecipe(Number(id));
+  const {
+    data: recipes,
+    isPending,
+    isFetching,
+    error,
+    refetch,
+  } = useGetRecipes();
+
+  if (isPending) return <Message>불러오는 중이에요</Message>;
+
+  if (!recipes) {
+    return (
+      <Message role="alert">
+        {getRecipesErrorMessage(error)}
+        <RetryButton
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+        >
+          {isFetching ? "다시 불러오는 중" : "다시 시도"}
+        </RetryButton>
+      </Message>
+    );
+  }
+
+  const recipe = recipes.find((item) => item.id === id);
   if (!recipe) redirect("/recipes");
+
+  return <RecipeEditor recipe={recipe} />;
+}
+
+function RecipeEditor({ recipe }: { recipe: Recipe }) {
+  const router = useRouter();
 
   const {
     result,
@@ -30,10 +63,7 @@ export default function Page() {
     removeResult,
     setItemAt,
     removeItem,
-  } = useRecipeSlots(
-    recipe.result,
-    recipe.ingredients.map((name) => ({ name })),
-  );
+  } = useRecipeSlots(recipe.result, recipe.ingredients);
 
   return (
     <>
@@ -71,6 +101,32 @@ export default function Page() {
     </>
   );
 }
+
+const Message = styled.div`
+  display: flex;
+  padding: 80px 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--gray-600, #8e8889);
+  font-size: var(--typo-body-medium, 16px);
+  font-weight: 600;
+`;
+
+const RetryButton = styled.button`
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    text-decoration: none;
+  }
+`;
 
 const Bottom = styled.div`
   display: flex;

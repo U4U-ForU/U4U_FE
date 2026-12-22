@@ -139,6 +139,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
         <CheckModal
           type="수정"
           target="조합법"
+          subText=""
           isPending={updateRecipe.isPending}
           errorMessage={
             updateRecipe.error

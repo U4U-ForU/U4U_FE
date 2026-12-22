@@ -15,10 +15,15 @@ import {
 import useCreateRecipe, {
   getCreateRecipeErrorMessage,
 } from "@/src/hooks/recipe/useCreateRecipe";
+import CheckModal from "@/src/components/submit/modal/CheckModal";
+import ResultModal from "@/src/components/submit/modal/ResultModal";
+import { useState } from "react";
 
 export default function Page() {
   const router = useRouter();
   const createRecipe = useCreateRecipe();
+  const [isCheckOpen, setIsCheckOpen] = useState(false);
+  const [isDoneOpen, setIsDoneOpen] = useState(false);
 
   const {
     result,
@@ -44,8 +49,18 @@ export default function Page() {
 
     createRecipe.mutate(
       { resultItemId, materialItemIds },
-      { onSuccess: () => router.push("/recipes") },
+      {
+        onSuccess: () => {
+          setIsCheckOpen(false);
+          setIsDoneOpen(true);
+        },
+      },
     );
+  };
+
+  const closeCheck = () => {
+    createRecipe.reset();
+    setIsCheckOpen(false);
   };
 
   return (
@@ -74,25 +89,35 @@ export default function Page() {
           />
           <Bottom>
             <Buttons
-              canSubmit={canSubmit && !createRecipe.isPending}
+              canSubmit={canSubmit}
               onCancel={() => router.push("/recipes")}
-              onConfirm={submit}
+              onConfirm={() => setIsCheckOpen(true)}
             />
-            {createRecipe.error ? (
-              <ErrorInfo role="alert">
-                {getCreateRecipeErrorMessage(createRecipe.error)}
-              </ErrorInfo>
-            ) : (
-              <Info>
-                {createRecipe.isPending
-                  ? "등록하는 중이에요"
-                  : "오른쪽에서 재료를 선택하거나 드래그하여 배치"}
-              </Info>
-            )}
+            <Info>오른쪽에서 재료를 선택하거나 드래그하여 배치</Info>
           </Bottom>
         </Main>
         <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
       </Wrapper>
+
+      {isCheckOpen && !isDoneOpen && (
+        <CheckModal
+          type="추가"
+          target="조합법"
+          subText=""
+          isPending={createRecipe.isPending}
+          errorMessage={
+            createRecipe.error
+              ? getCreateRecipeErrorMessage(createRecipe.error)
+              : ""
+          }
+          onCancel={closeCheck}
+          onConfirm={submit}
+        />
+      )}
+
+      {isDoneOpen && (
+        <ResultModal type="추가" onConfirm={() => router.push("/recipes")} />
+      )}
     </>
   );
 }
@@ -113,10 +138,6 @@ const Info = styled.div`
   font-style: normal;
   font-weight: 400;
   line-height: 150%; /* 21px */
-`;
-
-const ErrorInfo = styled(Info)`
-  color: #a75959;
 `;
 
 const fixedViewport = css`

@@ -5,11 +5,18 @@ import { TYPE_COLORS } from "../shared/SelectBox";
 import { useId } from "react";
 import { useDialogFocus } from "../shared/useDialogFocus";
 
-export type CheckType = "거절" | "승인" | "등록" | "삭제" | "수정";
+export type CheckType =
+  | "거절"
+  | "승인"
+  | "등록"
+  | "삭제"
+  | "수정"
+  | "추가";
 
 interface CheckModalProps {
   type: CheckType;
   target?: "아이템" | "조합법";
+  subText?: string;
   isPending?: boolean;
   errorMessage?: string;
   onCancel: () => void;
@@ -20,6 +27,7 @@ interface CheckModalProps {
 export default function CheckModal({
   type,
   target = "아이템",
+  subText,
   isPending = false,
   errorMessage = "",
   onCancel,
@@ -27,6 +35,7 @@ export default function CheckModal({
   onClick,
 }: CheckModalProps) {
   const titleId = useId();
+  const noticeText = subText ?? `${type} 시 복구가 불가능합니다.`;
   const { ref, handleKeyDown } = useDialogFocus(() => {
     if (!isPending) onCancel();
   });
@@ -40,6 +49,7 @@ export default function CheckModal({
     >
       <Wrapper
         ref={ref}
+        $compact={!noticeText}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -56,7 +66,7 @@ export default function CheckModal({
             <br />
             {type}하시겠습니까?
           </Title>
-          <SubText text={`${type} 시 복구가 불가능합니다.`} />
+          {noticeText && <SubText text={noticeText} />}
           {errorMessage && <ErrorText>{errorMessage}</ErrorText>}
         </Top>
         <SelectBoxWrapper>
@@ -109,7 +119,7 @@ const Top = styled.div`
   flex-direction: column;
 `;
 
-const Wrapper = styled.div`
+const Wrapper = styled.div<{ $compact: boolean }>`
   display: flex;
   width: 320px;
   padding: var(--space-20, 20px);
@@ -118,7 +128,7 @@ const Wrapper = styled.div`
   gap: 10px;
   border-radius: 12px;
   background: #fff;
-  height: 252px;
+  height: ${({ $compact }) => ($compact ? 224 : 252)}px;
 `;
 
 const Title = styled.div<{ $colors: { border: string; background: string } }>`

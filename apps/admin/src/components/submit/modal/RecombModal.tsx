@@ -85,6 +85,7 @@ export default function RecombModal({
           <CheckModal
             type="삭제"
             target="조합법"
+            subText=""
             isPending={deleteRecipe.isPending}
             errorMessage={
               deleteRecipe.error

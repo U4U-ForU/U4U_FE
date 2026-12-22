@@ -2,6 +2,7 @@
 
 import RecipesList from "@/src/components/recipes/RecipesList";
 import RecombModal from "@/src/components/submit/modal/RecombModal";
+import ResultModal from "@/src/components/submit/modal/ResultModal";
 import useGetRecipes, {
   getRecipesErrorMessage,
 } from "@/src/hooks/recipe/useGetRecipes";
@@ -13,6 +14,7 @@ import { useRouter } from "next/navigation";
 export default function Page() {
   const router = useRouter();
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [isDeletedOpen, setIsDeletedOpen] = useState(false);
   const {
     data: recipes,
     isPending,
@@ -53,7 +55,15 @@ export default function Page() {
         <RecombModal
           recipe={selected}
           onClose={() => setSelectedRecipeId(null)}
+          onDeleted={() => {
+            setSelectedRecipeId(null);
+            setIsDeletedOpen(true);
+          }}
         />
+      )}
+
+      {isDeletedOpen && (
+        <ResultModal type="삭제" onConfirm={() => setIsDeletedOpen(false)} />
       )}
     </div>
   );

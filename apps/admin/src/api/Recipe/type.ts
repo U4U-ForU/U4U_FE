@@ -23,3 +23,9 @@ export interface CreateRecipeRequest {
 export interface UpdateRecipeRequest extends CreateRecipeRequest {
   recipeId: string;
 }
+
+export interface DeleteRecipeResponse {
+  recipeId: string;
+  status: string;
+  deletedAt: string;
+}

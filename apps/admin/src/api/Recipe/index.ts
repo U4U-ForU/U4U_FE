@@ -1,6 +1,7 @@
 import { api } from "@/src/shared/api";
 import type {
   CreateRecipeRequest,
+  DeleteRecipeResponse,
   RecipeResponse,
   UpdateRecipeRequest,
 } from "./type";
@@ -37,6 +38,14 @@ export const updateRecipeApi = async ({
   const response = await api.patch<RecipeResponse>(
     `/api/admin/cauldron/recipes/${recipeId}`,
     body,
+  );
+
+  return response.data;
+};
+
+export const deleteRecipeApi = async (recipeId: string) => {
+  const response = await api.delete<DeleteRecipeResponse>(
+    `/api/admin/cauldron/recipes/${recipeId}`,
   );
 
   return response.data;

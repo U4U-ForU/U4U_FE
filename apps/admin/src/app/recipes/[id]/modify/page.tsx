@@ -9,27 +9,30 @@ import InfoLine from "@/src/components/recipes/modify/main/InfoLine";
 import Inputs from "@/src/components/recipes/modify/main/input/Inputs";
 import Buttons from "@/src/components/recipes/modify/main/Buttons";
 import type { Recipe } from "@/src/components/recipes/recipe";
-import useGetRecipes, {
-  getRecipesErrorMessage,
-} from "@/src/hooks/recipe/useGetRecipes";
+import useGetRecipe, {
+  getRecipeErrorMessage,
+  isRecipeGoneError,
+} from "@/src/hooks/recipe/useGetRecipe";
 import { useRecipeSlots } from "@/src/components/recipes/modify/shared/useRecipeSlots";
 
 export default function Page() {
   const { id } = useParams<{ id: string }>();
   const {
-    data: recipes,
+    data: recipe,
     isPending,
     isFetching,
     error,
     refetch,
-  } = useGetRecipes();
+  } = useGetRecipe(id);
 
   if (isPending) return <Message>불러오는 중이에요</Message>;
 
-  if (!recipes) {
+  if (isRecipeGoneError(error)) redirect("/recipes");
+
+  if (!recipe) {
     return (
       <Message role="alert">
-        {getRecipesErrorMessage(error)}
+        {getRecipeErrorMessage(error)}
         <RetryButton
           type="button"
           onClick={() => refetch()}
@@ -40,9 +43,6 @@ export default function Page() {
       </Message>
     );
   }
-
-  const recipe = recipes.find((item) => item.id === id);
-  if (!recipe) redirect("/recipes");
 
   return <RecipeEditor recipe={recipe} />;
 }

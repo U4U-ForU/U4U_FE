@@ -8,3 +8,11 @@ export const getRecipesApi = async () => {
 
   return response.data;
 };
+
+export const getRecipeApi = async (recipeId: string) => {
+  const response = await api.get<RecipeResponse>(
+    `/api/admin/cauldron/recipes/${recipeId}`,
+  );
+
+  return response.data;
+};

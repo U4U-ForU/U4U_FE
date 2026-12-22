@@ -13,7 +13,16 @@ import useGetRecipe, {
   getRecipeErrorMessage,
   isRecipeGoneError,
 } from "@/src/hooks/recipe/useGetRecipe";
-import { useRecipeSlots } from "@/src/components/recipes/modify/shared/useRecipeSlots";
+import {
+  isFilled,
+  useRecipeSlots,
+} from "@/src/components/recipes/modify/shared/useRecipeSlots";
+import useUpdateRecipe, {
+  getUpdateRecipeErrorMessage,
+} from "@/src/hooks/recipe/useUpdateRecipe";
+import CheckModal from "@/src/components/submit/modal/CheckModal";
+import ResultModal from "@/src/components/submit/modal/ResultModal";
+import { useState } from "react";
 
 export default function Page() {
   const { id } = useParams<{ id: string }>();
@@ -49,11 +58,15 @@ export default function Page() {
 
 function RecipeEditor({ recipe }: { recipe: Recipe }) {
   const router = useRouter();
+  const updateRecipe = useUpdateRecipe();
+  const [isCheckOpen, setIsCheckOpen] = useState(false);
+  const [isDoneOpen, setIsDoneOpen] = useState(false);
 
   const {
     result,
     slots,
     usedItemIds,
+    isChanged,
     resultHighlight,
     slotHighlights,
     canSubmit,
@@ -65,6 +78,28 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
     setItemAt,
     removeItem,
   } = useRecipeSlots(recipe.result, recipe.ingredients);
+
+  const submit = () => {
+    const resultItemId = result?.itemId;
+    const materialItemIds = slots.map((item) => item?.itemId);
+
+    if (resultItemId === undefined || !isFilled(materialItemIds)) return;
+
+    updateRecipe.mutate(
+      { recipeId: recipe.id, resultItemId, materialItemIds },
+      {
+        onSuccess: () => {
+          setIsCheckOpen(false);
+          setIsDoneOpen(true);
+        },
+      },
+    );
+  };
+
+  const closeCheck = () => {
+    updateRecipe.reset();
+    setIsCheckOpen(false);
+  };
 
   return (
     <>
@@ -90,15 +125,34 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
           />
           <Bottom>
             <Buttons
-              canSubmit={canSubmit}
+              canSubmit={canSubmit && isChanged}
               onCancel={() => router.push("/recipes")}
-              onConfirm={() => router.push("/recipes")}
+              onConfirm={() => setIsCheckOpen(true)}
             />
             <Info>오른쪽에서 재료를 선택하거나 드래그하여 배치</Info>
           </Bottom>
         </Main>
         <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
       </Wrapper>
+
+      {isCheckOpen && !isDoneOpen && (
+        <CheckModal
+          type="수정"
+          target="조합법"
+          isPending={updateRecipe.isPending}
+          errorMessage={
+            updateRecipe.error
+              ? getUpdateRecipeErrorMessage(updateRecipe.error)
+              : ""
+          }
+          onCancel={closeCheck}
+          onConfirm={submit}
+        />
+      )}
+
+      {isDoneOpen && (
+        <ResultModal type="수정" onConfirm={() => router.push("/recipes")} />
+      )}
     </>
   );
 }

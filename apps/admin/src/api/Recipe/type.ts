@@ -19,3 +19,7 @@ export interface CreateRecipeRequest {
   resultItemId: string;
   materialItemIds: string[];
 }
+
+export interface UpdateRecipeRequest extends CreateRecipeRequest {
+  recipeId: string;
+}

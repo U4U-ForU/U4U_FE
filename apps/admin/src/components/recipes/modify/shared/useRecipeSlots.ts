@@ -4,6 +4,10 @@ import type { SlotHighlight } from "./slotStyle";
 
 export const SLOT_COUNT = 3;
 
+export const isFilled = (
+  itemIds: (string | undefined)[],
+): itemIds is string[] => itemIds.every((itemId) => itemId !== undefined);
+
 export type Target = "result" | number;
 
 export function useRecipeSlots(
@@ -86,6 +90,11 @@ export function useRecipeSlots(
       .map((item) => item?.itemId)
       .filter((itemId): itemId is string => itemId !== undefined),
     canSubmit: result !== null && slots.every((item) => item !== null),
+    isChanged:
+      result?.itemId !== initialResult?.itemId ||
+      slots.some(
+        (item, index) => item?.itemId !== initialIngredients[index]?.itemId,
+      ),
     resultHighlight: highlightOf("result"),
     slotHighlights: slots.map((_, index) => highlightOf(index)),
     pickTarget: setPickedTarget,

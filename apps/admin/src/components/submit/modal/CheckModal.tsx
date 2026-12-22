@@ -5,7 +5,7 @@ import { TYPE_COLORS } from "../shared/SelectBox";
 import { useId } from "react";
 import { useDialogFocus } from "../shared/useDialogFocus";
 
-export type CheckType = "거절" | "승인" | "등록" | "삭제";
+export type CheckType = "거절" | "승인" | "등록" | "삭제" | "수정";
 
 interface CheckModalProps {
   type: CheckType;

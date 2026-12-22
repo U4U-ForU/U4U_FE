@@ -8,13 +8,13 @@ import Inventory from "@/src/components/recipes/modify/inventory/Inventory";
 import InfoLine from "@/src/components/recipes/modify/main/InfoLine";
 import Inputs from "@/src/components/recipes/modify/main/input/Inputs";
 import Buttons from "@/src/components/recipes/modify/main/Buttons";
-import { useRecipeSlots } from "@/src/components/recipes/modify/shared/useRecipeSlots";
+import {
+  isFilled,
+  useRecipeSlots,
+} from "@/src/components/recipes/modify/shared/useRecipeSlots";
 import useCreateRecipe, {
   getCreateRecipeErrorMessage,
 } from "@/src/hooks/recipe/useCreateRecipe";
-
-const isFilled = (itemIds: (string | undefined)[]): itemIds is string[] =>
-  itemIds.every((itemId) => itemId !== undefined);
 
 export default function Page() {
   const router = useRouter();

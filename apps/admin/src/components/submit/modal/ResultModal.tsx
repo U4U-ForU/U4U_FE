@@ -11,6 +11,7 @@ const RESULT_TEXT: Record<CheckType, string> = {
   거절: "아이템이\n거절됐습니다",
   등록: "조합 아이템으로\n등록됐습니다",
   삭제: "삭제됐습니다",
+  수정: "수정됐습니다",
 };
 
 const CONFIRM_LABEL: Record<CheckType, keyof typeof TYPE_COLORS> = {
@@ -18,6 +19,7 @@ const CONFIRM_LABEL: Record<CheckType, keyof typeof TYPE_COLORS> = {
   거절: "확인",
   등록: "조합법 관리",
   삭제: "확인",
+  수정: "확인",
 };
 
 interface ResultModalProps {

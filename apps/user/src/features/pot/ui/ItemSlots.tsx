@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import PlusIcon from "@/src/shared/ui/PlusIcon";
+import ItemImage from "@/src/shared/ui/ItemImage";
 import {
   IDLE_BACKGROUND,
   IDLE_BORDER_COLOR,
@@ -37,12 +38,7 @@ export default function ItemSlots({
             $target={index === targetIndex}
           >
             {item ? (
-              <Image
-                src={"/tempImg/tempItemImg.png"}
-                width={100}
-                height={100}
-                alt={item.name}
-              />
+              <ItemImage imageUrl={item.imageUrl} size={100} alt={item.name} />
             ) : (
               <PlusIcon />
             )}

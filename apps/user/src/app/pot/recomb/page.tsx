@@ -3,16 +3,22 @@
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
-import Image from "next/image";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
 import ItemSlots from "@/src/features/pot/ui/ItemSlots";
+import ItemImage from "@/src/shared/ui/ItemImage";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MOCK_RECIPES } from "@/src/features/pot/model/mockRecipes";
+import {
+  getRecipeErrorMessage,
+  useRecipe,
+} from "@/src/features/pot/model/useRecipe";
+import ListError from "@/src/shared/ui/ListError";
+
+const MISSING_RECIPE_MESSAGE = "조합법 정보를 찾을 수 없습니다.";
 
 export default function Itemmix() {
   return (
@@ -25,22 +31,29 @@ export default function Itemmix() {
 function Recombine() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const recipe =
-    MOCK_RECIPES.find(({ id }) => id === Number(searchParams.get("recipe"))) ??
-    MOCK_RECIPES[0];
+  const recipeId = searchParams.get("recipe");
+  const recipe = useRecipe(recipeId);
+  const isMissingRecipe = recipeId === null;
+  const errorMessage = isMissingRecipe
+    ? MISSING_RECIPE_MESSAGE
+    : recipe.error
+      ? getRecipeErrorMessage(recipe.error)
+      : "";
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCompleteOpen, setIsCompleteOpen] = useState(false);
 
   const {
     slots,
     selectedItems,
-    isFull: canRecombine,
+    isFull,
     isPickerOpen,
     openPicker,
     closePicker,
     fillSlot,
     clearSlot,
   } = useItemSlots();
+
+  const canRecombine = isFull && recipe.data !== undefined;
 
   return (
     <Page>
@@ -52,14 +65,22 @@ function Recombine() {
       <ItemSlots slots={slots} onSlotClick={openPicker} onRemove={clearSlot} />
 
       <Result>
-        <Image
-          src={"/tempImg/tempItemImg.png"}
-          width={285}
-          height={285}
-          alt={recipe.resultName}
+        <ItemImage
+          imageUrl={recipe.data?.result.imageUrl}
+          size={285}
+          alt={recipe.data?.result.name ?? ""}
         />
-        <ItemName>{recipe.resultName}</ItemName>
+        <ItemName>{recipe.data?.result.name ?? ""}</ItemName>
       </Result>
+
+      {errorMessage && (
+        <ListError
+          message={errorMessage}
+          isRetrying={recipe.isFetching}
+          onRetry={isMissingRecipe ? undefined : () => recipe.refetch()}
+          inline
+        />
+      )}
 
       <ButtonWrapper>
         <RecombineButton

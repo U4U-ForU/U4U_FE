@@ -7,10 +7,11 @@ import { useState } from "react";
 import type { SlotItem } from "../shared/dragType";
 
 interface InventoryProps {
+  usedItemIds: string[];
   onSelect: (item: SlotItem) => void;
 }
 
-export default function Inventory({ onSelect }: InventoryProps) {
+export default function Inventory({ usedItemIds, onSelect }: InventoryProps) {
   const [input, setInput] = useState("");
 
   return (
@@ -18,7 +19,7 @@ export default function Inventory({ onSelect }: InventoryProps) {
       <SearchBarWrapper>
         <SearchBar input={input} onChange={setInput} width={404} />
       </SearchBarWrapper>
-      <ItemList input={input} onSelect={onSelect} />
+      <ItemList input={input} usedItemIds={usedItemIds} onSelect={onSelect} />
     </Wrapper>
   );
 }

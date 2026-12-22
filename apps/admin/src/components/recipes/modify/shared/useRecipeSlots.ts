@@ -82,6 +82,9 @@ export function useRecipeSlots(
   return {
     result,
     slots,
+    usedItemIds: [result, ...slots]
+      .map((item) => item?.itemId)
+      .filter((itemId): itemId is string => itemId !== undefined),
     canSubmit: result !== null && slots.every((item) => item !== null),
     resultHighlight: highlightOf("result"),
     slotHighlights: slots.map((_, index) => highlightOf(index)),

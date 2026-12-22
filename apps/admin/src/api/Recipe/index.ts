@@ -1,9 +1,18 @@
 import { api } from "@/src/shared/api";
-import type { RecipeResponse } from "./type";
+import type { CreateRecipeRequest, RecipeResponse } from "./type";
 
 export const getRecipesApi = async () => {
   const response = await api.get<RecipeResponse[]>(
     "/api/admin/cauldron/recipes",
+  );
+
+  return response.data;
+};
+
+export const createRecipeApi = async (body: CreateRecipeRequest) => {
+  const response = await api.post<RecipeResponse>(
+    "/api/admin/cauldron/recipes",
+    body,
   );
 
   return response.data;

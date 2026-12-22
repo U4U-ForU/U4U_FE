@@ -10,7 +10,7 @@ export default function RecipeModifyLayout({
   return (
     <>
       <Header>
-        <RecipeModifyHeader />
+        <RecipeModifyHeader title="조합법 수정" />
       </Header>
       {children}
     </>

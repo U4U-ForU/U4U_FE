@@ -5,9 +5,13 @@ import RecombModal from "@/src/components/submit/modal/RecombModal";
 import useGetRecipes, {
   getRecipesErrorMessage,
 } from "@/src/hooks/recipe/useGetRecipes";
+import styled from "@emotion/styled";
+import { Button } from "@u4u/ui";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Page() {
+  const router = useRouter();
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const {
     data: recipes,
@@ -33,6 +37,17 @@ export default function Page() {
         onRetry={() => refetch()}
         onSelect={(recipe) => setSelectedRecipeId(recipe.id)}
       />
+      <ButtonWrapper>
+        <Button
+          text="조합법 추가"
+          fontColor="white"
+          backgroundColor="#FFD0D0"
+          fontBorderColor="#A75959"
+          borderColor="#DFAFAF"
+          boxShadow={false}
+          onClick={() => router.push("/recipes/create")}
+        />
+      </ButtonWrapper>
 
       {selected && (
         <RecombModal
@@ -43,3 +58,12 @@ export default function Page() {
     </div>
   );
 }
+
+const ButtonWrapper = styled.div`
+  position: fixed;
+  right: 250px;
+  bottom: 40px;
+  z-index: 1;
+  white-space: nowrap;
+  width: 200px;
+`;

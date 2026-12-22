@@ -14,3 +14,8 @@ export interface RecipeResponse {
   updatedAt: string;
   deletedAt: string | null;
 }
+
+export interface CreateRecipeRequest {
+  resultItemId: string;
+  materialItemIds: string[];
+}

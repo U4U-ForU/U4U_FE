@@ -9,10 +9,15 @@ import type { SlotItem } from "../shared/dragType";
 
 interface ItemListProps {
   input: string;
+  usedItemIds: string[];
   onSelect: (item: SlotItem) => void;
 }
 
-export default function ItemList({ input, onSelect }: ItemListProps) {
+export default function ItemList({
+  input,
+  usedItemIds,
+  onSelect,
+}: ItemListProps) {
   const {
     data: items,
     isPending,
@@ -39,12 +44,19 @@ export default function ItemList({ input, onSelect }: ItemListProps) {
     );
   }
 
-  const filtered = items.filter((item) => item.name.includes(keyword));
+  const filtered = items.filter(
+    (item) =>
+      !usedItemIds.includes(item.itemId) && item.name.includes(keyword),
+  );
 
   if (filtered.length === 0) {
     return (
       <Message>
-        {keyword ? "검색 결과가 없어요" : "조합 승인된 아이템이 없어요"}
+        {keyword
+          ? "검색 결과가 없어요"
+          : items.length === 0
+            ? "조합 승인된 아이템이 없어요"
+            : "모두 배치했어요"}
       </Message>
     );
   }

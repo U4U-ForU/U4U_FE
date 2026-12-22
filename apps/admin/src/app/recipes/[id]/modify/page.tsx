@@ -53,6 +53,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
   const {
     result,
     slots,
+    usedItemIds,
     resultHighlight,
     slotHighlights,
     canSubmit,
@@ -96,7 +97,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
             <Info>오른쪽에서 재료를 선택하거나 드래그하여 배치</Info>
           </Bottom>
         </Main>
-        <Inventory onSelect={addItem} />
+        <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
       </Wrapper>
     </>
   );

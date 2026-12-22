@@ -4,13 +4,13 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function Header() {
+export default function Header({ title }: { title: string }) {
   return (
     <Wrapper>
       <BackLink href="/recipes" aria-label="조합법 목록으로 돌아가기">
         <Image src={"/icon/Before.svg"} width={6} height={10} alt="" />
       </BackLink>
-      <Title>조합법 수정</Title>
+      <Title>{title}</Title>
     </Wrapper>
   );
 }

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import type { SlotItem } from "./dragType";
+import { toast } from "sonner";
+import { canBeResult, type SlotItem } from "./dragType";
 import type { SlotHighlight } from "./slotStyle";
 
 export const SLOT_COUNT = 3;
+
+const RESULT_ONLY_MESSAGE = "완성 아이템은 조합 아이템만 가능합니다.";
 
 export const isFilled = (
   itemIds: (string | undefined)[],
@@ -53,7 +56,14 @@ export function useRecipeSlots(
     );
   }, []);
 
-  const setResultItem = useCallback((item: SlotItem) => setResult(item), []);
+  const setResultItem = useCallback((item: SlotItem) => {
+    if (!canBeResult(item)) {
+      toast.error(RESULT_ONLY_MESSAGE);
+      return;
+    }
+
+    setResult(item);
+  }, []);
 
   const removeResult = useCallback(() => setResult(null), []);
 
@@ -76,16 +86,27 @@ export function useRecipeSlots(
   const addItem = useCallback(
     (item: SlotItem) => {
       if (target === null) return;
-      if (target === "result") setResultItem(item);
-      else setItemAt(target, item);
+
+      if (target === "result") {
+        if (!canBeResult(item)) {
+          toast.error(RESULT_ONLY_MESSAGE);
+          return;
+        }
+
+        setResult(item);
+      } else {
+        setItemAt(target, item);
+      }
+
       setPickedTarget(null);
     },
-    [target, setResultItem, setItemAt],
+    [target, setItemAt],
   );
 
   return {
     result,
     slots,
+    target,
     usedItemIds: [result, ...slots]
       .map((item) => item?.itemId)
       .filter((itemId): itemId is string => itemId !== undefined),

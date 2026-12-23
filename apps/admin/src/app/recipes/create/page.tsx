@@ -31,6 +31,7 @@ export default function Page() {
     resultHighlight,
     slotHighlights,
     canSubmit,
+    target,
     pickTarget,
     setOver,
     addItem,
@@ -96,7 +97,11 @@ export default function Page() {
             <Info>오른쪽에서 재료를 선택하거나 드래그하여 배치</Info>
           </Bottom>
         </Main>
-        <Inventory usedItemIds={usedItemIds} onSelect={addItem} />
+        <Inventory
+          usedItemIds={usedItemIds}
+          status={target === "result" ? "COMBINATION" : undefined}
+          onSelect={addItem}
+        />
       </Wrapper>
 
       {isCheckOpen && (

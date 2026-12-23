@@ -11,7 +11,10 @@ import {
 } from "@/src/features/inventory/model/useInventory";
 import ItemSlots from "@/src/features/pot/ui/ItemSlots";
 import ItemImage from "@/src/shared/ui/ItemImage";
-import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
+import {
+  SLOT_COUNT,
+  useItemSlots,
+} from "@/src/features/pot/model/useItemSlots";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
@@ -26,8 +29,10 @@ import {
   useRecombine,
 } from "@/src/features/pot/model/useRecombine";
 import ListError from "@/src/shared/ui/ListError";
+import type { InventoryItem } from "@/src/entities/item/model/types";
 
 const MISSING_RECIPE_MESSAGE = "조합법 정보를 찾을 수 없습니다.";
+const CHANGED_RECIPE_MESSAGE = "조합법이 바뀌었어요. 재료를 다시 넣어주세요.";
 
 export default function Itemmix() {
   return (
@@ -43,27 +48,34 @@ function Recombine() {
   const recipeId = searchParams.get("recipe");
   const recipe = useRecipe(recipeId);
   const isMissingRecipe = recipeId === null;
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isCompleteOpen, setIsCompleteOpen] = useState(false);
+  const [isRecipeChanged, setIsRecipeChanged] = useState(false);
+  const inventory = useInventory();
+  const recombine = useRecombine();
+
   const errorMessage = isMissingRecipe
     ? MISSING_RECIPE_MESSAGE
     : recipe.error
       ? getRecipeErrorMessage(recipe.error)
-      : "";
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [isCompleteOpen, setIsCompleteOpen] = useState(false);
-  const inventory = useInventory();
-  const recombine = useRecombine();
+      : isRecipeChanged
+        ? CHANGED_RECIPE_MESSAGE
+        : "";
 
   const materials = recipe.data?.materials;
+
+  const materialIds = useMemo(
+    () => materials?.map((material) => material.itemId),
+    [materials],
+  );
 
   const pickerItems = useMemo(() => {
     const items = inventory.data ? toPickerItems(inventory.data) : [];
 
-    if (!materials) return items;
-
-    const materialIds = materials.map((material) => material.itemId);
+    if (!materialIds) return items;
 
     return items.filter((item) => materialIds.includes(String(item.id)));
-  }, [inventory.data, materials]);
+  }, [inventory.data, materialIds]);
 
   const {
     slots,
@@ -75,7 +87,26 @@ function Recombine() {
     fillSlot,
     clearSlot,
     clearAllSlots,
-  } = useItemSlots();
+  } = useItemSlots(SLOT_COUNT, materialIds);
+
+  const materialKey = materialIds?.join();
+  const [lastMaterialKey, setLastMaterialKey] = useState(materialKey);
+
+  if (materialKey !== undefined && materialKey !== lastMaterialKey) {
+    setLastMaterialKey(materialKey);
+
+    if (selectedItems.length > 0) {
+      clearAllSlots();
+      setIsConfirmOpen(false);
+      setIsRecipeChanged(true);
+    }
+  }
+
+  const putItem = (item: InventoryItem) => {
+    recombine.reset();
+    setIsRecipeChanged(false);
+    fillSlot(item);
+  };
 
   const closeConfirm = () => {
     recombine.reset();
@@ -126,7 +157,7 @@ function Recombine() {
         <ListError
           message={errorMessage}
           isRetrying={recipe.isFetching}
-          onRetry={isMissingRecipe ? undefined : () => recipe.refetch()}
+          onRetry={recipe.error ? () => recipe.refetch() : undefined}
           inline
         />
       )}
@@ -156,7 +187,7 @@ function Recombine() {
       <ItemPickerSheet
         isOpen={isPickerOpen}
         onClose={closePicker}
-        onSelect={fillSlot}
+        onSelect={putItem}
         selectedItems={selectedItems}
         items={pickerItems}
         errorView={
@@ -189,10 +220,7 @@ function Recombine() {
       <ResultModal
         isOpen={isCompleteOpen}
         title="재조합 완료!"
-        text={
-          recombine.data?.resultItem.name ?? "인벤토리를 확인해보세요"
-        }
-        imageUrl={recombine.data?.resultItem.imageUrl}
+        text="인벤토리를 확인해보세요"
         onDone={() => router.push("/pot/recipechoice")}
       />
     </Page>

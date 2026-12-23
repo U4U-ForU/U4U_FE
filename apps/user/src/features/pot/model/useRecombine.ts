@@ -6,6 +6,7 @@ import {
   INVENTORY_QUERY_KEY,
 } from "@/src/features/inventory/model/useInventory";
 import { postRecombine } from "../api/recombine";
+import { recipeQueryKey } from "./useRecipe";
 
 export const getRecombineErrorMessage = createErrorMessage({
   status: {
@@ -24,5 +25,7 @@ export const useRecombine = () => {
     mutationFn: postRecombine,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY }),
+    onError: (_error, { recipeId }) =>
+      queryClient.invalidateQueries({ queryKey: recipeQueryKey(recipeId) }),
   });
 };

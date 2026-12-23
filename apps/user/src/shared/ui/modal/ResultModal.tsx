@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import ModalParent from "@/src/shared/ui/modal/ModalParent";
 import { RESULT_MODAL_DURATION } from "@/src/shared/ui/modal/resultDuration";
 import { outerTextStroke } from "@u4u/ui";
-import ItemImage from "@/src/shared/ui/ItemImage";
 
 type ResultModalSize = "sm" | "md";
 
@@ -21,7 +20,6 @@ interface ResultModalProps {
   isOpen: boolean;
   title: string;
   text: string;
-  imageUrl?: string;
   size?: ResultModalSize;
   onDone: () => void;
 }
@@ -30,7 +28,6 @@ export default function ResultModal({
   isOpen,
   title,
   text,
-  imageUrl,
   size = "md",
   onDone,
 }: ResultModalProps) {
@@ -55,16 +52,12 @@ export default function ResultModal({
       <Box role="status" $size={size}>
         <Title data-text={title}>{title}</Title>
         <Text>{text}</Text>
-        {imageUrl === undefined ? (
-          <Character
-            src="/img/modal.svg"
-            width={imageWidth}
-            height={Math.round(imageWidth * IMAGE_RATIO)}
-            alt=""
-          />
-        ) : (
-          <ResultItem imageUrl={imageUrl} size={imageWidth} alt="" />
-        )}
+        <Character
+          src="/img/modal.svg"
+          width={imageWidth}
+          height={Math.round(imageWidth * IMAGE_RATIO)}
+          alt=""
+        />
       </Box>
     </ModalParent>
   );
@@ -118,6 +111,3 @@ const Character = styled(Image)`
   margin-top: auto;
 `;
 
-const ResultItem = styled(ItemImage)`
-  margin-top: auto;
-`;

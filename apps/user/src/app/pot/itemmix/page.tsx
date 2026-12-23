@@ -19,7 +19,7 @@ import {
   useMix,
 } from "@/src/features/itemmix/model/useMix";
 import MixModal from "@/src/features/itemmix/ui/modal/MixModal";
-import ItemMixSuccess from "@/src/features/itemmix/ui/modal/itemMixSuccess";
+import PotResultModal from "@/src/features/pot/ui/modal/PotResultModal";
 import Page from "@/src/shared/ui/PageFrame";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import { useRouter } from "next/navigation";
@@ -123,10 +123,12 @@ export default function Itemmix() {
           setMixStep("success");
         }}
       />
-      <ItemMixSuccess
+      <PotResultModal
         isOpen={mixStep === "success"}
+        title="아이템 생성 완료!"
+        text={"인벤토리를\n확인해보세요"}
         item={mix.data?.resultItem}
-        onClose={resetMixStep}
+        onDone={resetMixStep}
       />
     </Page>
   );

@@ -69,14 +69,6 @@ function Recombine() {
     [materials],
   );
 
-  const pickerItems = useMemo(() => {
-    const items = inventory.data ? toPickerItems(inventory.data) : [];
-
-    if (!materialIds) return items;
-
-    return items.filter((item) => materialIds.includes(String(item.id)));
-  }, [inventory.data, materialIds]);
-
   const {
     slots,
     selectedItems,
@@ -88,6 +80,18 @@ function Recombine() {
     clearSlot,
     clearAllSlots,
   } = useItemSlots(SLOT_COUNT, materialIds);
+
+  const pickerItems = useMemo(() => {
+    const items = inventory.data ? toPickerItems(inventory.data) : [];
+
+    if (!materialIds) return items;
+
+    const openIds = new Set(
+      materialIds.filter((_, index) => slots[index] === null),
+    );
+
+    return items.filter((item) => openIds.has(String(item.id)));
+  }, [inventory.data, materialIds, slots]);
 
   const materialKey = materialIds?.join();
   const [lastMaterialKey, setLastMaterialKey] = useState(materialKey);

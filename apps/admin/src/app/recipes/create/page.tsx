@@ -27,7 +27,7 @@ export default function Page() {
   const {
     result,
     slots,
-    usedItemIds,
+    excludedItemIds,
     resultHighlight,
     slotHighlights,
     canSubmit,
@@ -98,7 +98,7 @@ export default function Page() {
           </Bottom>
         </Main>
         <Inventory
-          usedItemIds={usedItemIds}
+          excludedItemIds={excludedItemIds}
           status={target === "result" ? "COMBINATION" : undefined}
           onSelect={addItem}
         />

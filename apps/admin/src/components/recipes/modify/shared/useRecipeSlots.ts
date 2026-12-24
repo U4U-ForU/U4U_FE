@@ -6,6 +6,8 @@ import type { SlotHighlight } from "./slotStyle";
 export const SLOT_COUNT = 3;
 
 const RESULT_ONLY_MESSAGE = "완성 아이템은 조합 아이템만 가능합니다.";
+const ALREADY_MATERIAL_MESSAGE = "재료로 쓴 아이템은 완성 아이템이 될 수 없습니다.";
+const ALREADY_RESULT_MESSAGE = "완성 아이템은 재료로 넣을 수 없습니다.";
 
 const toKey = (items: (SlotItem | null)[]) =>
   items.map((item) => item?.itemId).join();
@@ -72,24 +74,54 @@ export function useRecipeSlots(
     );
   }, []);
 
-  const setResultItem = useCallback((item: SlotItem) => {
+  const resultItemId = result?.itemId;
+
+  const materialItemIds = slots
+    .map((item) => item?.itemId)
+    .filter((itemId): itemId is string => itemId !== undefined);
+
+  const excludedItemIds =
+    target === "result"
+      ? materialItemIds
+      : resultItemId === undefined
+        ? []
+        : [resultItemId];
+
+  const setResultItem = (item: SlotItem) => {
     if (!canBeResult(item)) {
       toast.error(RESULT_ONLY_MESSAGE);
-      return;
+
+      return false;
+    }
+
+    if (item.itemId !== undefined && materialItemIds.includes(item.itemId)) {
+      toast.error(ALREADY_MATERIAL_MESSAGE);
+
+      return false;
     }
 
     setResult(item);
-  }, []);
+
+    return true;
+  };
 
   const removeResult = useCallback(() => setResult(null), []);
 
-  const setItemAt = useCallback((index: number, item: SlotItem) => {
+  const setItemAt = (index: number, item: SlotItem) => {
+    if (item.itemId !== undefined && item.itemId === resultItemId) {
+      toast.error(ALREADY_RESULT_MESSAGE);
+
+      return false;
+    }
+
     setSlots((prev) => {
       const next = [...prev];
       next[index] = item;
       return next;
     });
-  }, []);
+
+    return true;
+  };
 
   const removeItem = useCallback((index: number) => {
     setSlots((prev) => {
@@ -99,33 +131,20 @@ export function useRecipeSlots(
     });
   }, []);
 
-  const addItem = useCallback(
-    (item: SlotItem) => {
-      if (target === null) return;
+  const addItem = (item: SlotItem) => {
+    if (target === null) return;
 
-      if (target === "result") {
-        if (!canBeResult(item)) {
-          toast.error(RESULT_ONLY_MESSAGE);
-          return;
-        }
+    const isPlaced =
+      target === "result" ? setResultItem(item) : setItemAt(target, item);
 
-        setResult(item);
-      } else {
-        setItemAt(target, item);
-      }
-
-      setPickedTarget(null);
-    },
-    [target, setItemAt],
-  );
+    if (isPlaced) setPickedTarget(null);
+  };
 
   return {
     result,
     slots,
     target,
-    usedItemIds: [result, ...slots]
-      .map((item) => item?.itemId)
-      .filter((itemId): itemId is string => itemId !== undefined),
+    excludedItemIds,
     canSubmit: result !== null && slots.every((item) => item !== null),
     isChanged: currentKey !== baseKey,
     resultHighlight: highlightOf("result"),

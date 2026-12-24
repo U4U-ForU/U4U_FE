@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import ModalParent from "@/src/shared/ui/modal/ModalParent";
 import { RESULT_MODAL_DURATION } from "@/src/shared/ui/modal/resultDuration";
 import { outerTextStroke } from "@u4u/ui";
+import CloseButton from "@/src/shared/ui/CloseButton";
 
 type ResultModalSize = "sm" | "md";
 
@@ -21,6 +22,7 @@ interface ResultModalProps {
   title: string;
   text: string;
   size?: ResultModalSize;
+  autoClose?: boolean;
   onDone: () => void;
 }
 
@@ -29,6 +31,7 @@ export default function ResultModal({
   title,
   text,
   size = "md",
+  autoClose = true,
   onDone,
 }: ResultModalProps) {
   const onDoneRef = useRef(onDone);
@@ -38,18 +41,25 @@ export default function ResultModal({
   });
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !autoClose) return;
 
     const timer = setTimeout(() => onDoneRef.current(), RESULT_MODAL_DURATION);
 
     return () => clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, autoClose]);
 
   const imageWidth = SIZES[size].image;
 
   return (
-    <ModalParent isOpen={isOpen}>
+    <ModalParent
+      isOpen={isOpen}
+      onClose={autoClose ? undefined : onDone}
+      closeOnBackdrop={!autoClose}
+    >
       <Box role="status" $size={size}>
+        {!autoClose && (
+          <Close onClick={onDone} color="var(--brown-p1, #a06d6d)" />
+        )}
         <Title data-text={title}>{title}</Title>
         <Text>{text}</Text>
         <Character
@@ -64,6 +74,7 @@ export default function ResultModal({
 }
 
 const Box = styled.div<{ $size: ResultModalSize }>`
+  position: relative;
   display: flex;
   width: ${({ $size }) => SIZES[$size].width}px;
   height: ${({ $size }) => SIZES[$size].height}px;
@@ -75,6 +86,13 @@ const Box = styled.div<{ $size: ResultModalSize }>`
     linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, 0) 70%),
     #fff url("/img/background/100.png") center / cover no-repeat;
   overflow: hidden;
+`;
+
+const Close = styled(CloseButton)`
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
 `;
 
 const Title = styled.div`

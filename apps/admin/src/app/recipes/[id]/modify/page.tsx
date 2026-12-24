@@ -64,7 +64,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
   const {
     result,
     slots,
-    usedItemIds,
+    excludedItemIds,
     isChanged,
     resultHighlight,
     slotHighlights,
@@ -134,7 +134,7 @@ function RecipeEditor({ recipe }: { recipe: Recipe }) {
           </Bottom>
         </Main>
         <Inventory
-          usedItemIds={usedItemIds}
+          excludedItemIds={excludedItemIds}
           status={target === "result" ? "COMBINATION" : undefined}
           onSelect={addItem}
         />

@@ -3,9 +3,7 @@ import Image from "next/image";
 import PlusIcon from "@/src/shared/ui/PlusIcon";
 import ItemImage from "@/src/shared/ui/ItemImage";
 import {
-  IDLE_BACKGROUND,
   IDLE_BORDER_COLOR,
-  IDLE_COLOR,
   NEXT_BACKGROUND,
   NEXT_COLOR,
 } from "@/src/shared/ui/slotStyle";
@@ -26,8 +24,6 @@ export default function ItemSlots({
   onSlotClick,
   onRemove,
 }: ItemSlotsProps) {
-  const targetIndex = slots.findIndex((item) => item === null);
-
   return (
     <ImageWrapper>
       {slots.map((item, index) => {
@@ -47,7 +43,6 @@ export default function ItemSlots({
               onClick={() => onSlotClick(index)}
               disabled={item !== null}
               $filled={item !== null}
-              $target={index === targetIndex}
             >
               {item ? (
                 <ItemImage
@@ -55,12 +50,21 @@ export default function ItemSlots({
                   size={100}
                   alt={item.name}
                 />
-              ) : hint ? (
-                <Hint>
-                  <ItemImage imageUrl={hint.imageUrl} size={100} alt="" />
-                </Hint>
               ) : (
-                <PlusIcon />
+                <Empty>
+                  {hint && (
+                    <Hint>
+                      <ItemImage
+                        imageUrl={hint.imageUrl}
+                        size={100}
+                        alt=""
+                      />
+                    </Hint>
+                  )}
+                  <Plus>
+                    <PlusIcon />
+                  </Plus>
+                </Empty>
               )}
             </Slot>
             {item && (
@@ -95,9 +99,25 @@ const SlotWrapper = styled.div`
   position: relative;
 `;
 
-const Hint = styled.div`
+const Empty = styled.span`
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+`;
+
+const Hint = styled.span`
+  position: absolute;
+  inset: 0;
   display: flex;
   opacity: 0.3;
+`;
+
+const Plus = styled.span`
+  position: relative;
+  display: flex;
 `;
 
 const DeleteButton = styled.button`
@@ -112,24 +132,20 @@ const DeleteButton = styled.button`
   -webkit-tap-highlight-color: transparent;
 `;
 
-const Slot = styled.button<{ $filled: boolean; $target: boolean }>`
+const Slot = styled.button<{ $filled: boolean }>`
   display: flex;
   width: 100px;
   height: 100px;
   padding: 0;
   justify-content: center;
   align-items: center;
-  border: ${({ $filled, $target }) =>
+  border: ${({ $filled }) =>
     $filled
       ? `2px solid ${IDLE_BORDER_COLOR}`
-      : `1px dashed ${$target ? NEXT_COLOR : IDLE_BORDER_COLOR}`};
+      : `1px dashed ${NEXT_COLOR}`};
   border-radius: ${({ $filled }) => ($filled ? "0" : "var(--radius-sm, 6px)")};
-  background: ${({ $filled, $target }) => {
-    if ($filled) return "#fff";
-
-    return $target ? NEXT_BACKGROUND : IDLE_BACKGROUND;
-  }};
-  color: ${({ $target }) => ($target ? NEXT_COLOR : IDLE_COLOR)};
+  background: ${({ $filled }) => ($filled ? "#fff" : NEXT_BACKGROUND)};
+  color: ${NEXT_COLOR};
   cursor: pointer;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;

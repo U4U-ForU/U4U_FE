@@ -10,14 +10,14 @@ import type { ItemStatus } from "@/src/api/Item/type";
 
 interface ItemListProps {
   input: string;
-  usedItemIds: string[];
+  excludedItemIds: string[];
   status?: ItemStatus;
   onSelect: (item: SlotItem) => void;
 }
 
 export default function ItemList({
   input,
-  usedItemIds,
+  excludedItemIds,
   status,
   onSelect,
 }: ItemListProps) {
@@ -49,7 +49,7 @@ export default function ItemList({
 
   const filtered = items.filter(
     (item) =>
-      !usedItemIds.includes(item.itemId) && item.name.includes(keyword),
+      !excludedItemIds.includes(item.itemId) && item.name.includes(keyword),
   );
 
   if (filtered.length === 0) {

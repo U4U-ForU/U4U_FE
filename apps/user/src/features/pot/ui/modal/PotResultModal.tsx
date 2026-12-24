@@ -2,7 +2,7 @@
 
 import styled from "@emotion/styled";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ModalParent from "@/src/shared/ui/modal/ModalParent";
 import { RESULT_MODAL_DURATION } from "@/src/shared/ui/modal/resultDuration";
 import ItemImage from "@/src/shared/ui/ItemImage";
@@ -20,6 +20,8 @@ interface PotResultModalProps {
   onDone: () => void;
 }
 
+const IMAGE_WAIT_LIMIT = 3000;
+
 export default function PotResultModal({
   isOpen,
   title,
@@ -28,6 +30,13 @@ export default function PotResultModal({
   onDone,
 }: PotResultModalProps) {
   const onDoneRef = useRef(onDone);
+  const [isImageReady, setIsImageReady] = useState(false);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
+    setIsImageReady(false);
+  }
 
   useEffect(() => {
     onDoneRef.current = onDone;
@@ -36,10 +45,18 @@ export default function PotResultModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    const timer = setTimeout(() => onDoneRef.current(), RESULT_MODAL_DURATION);
+    const timer = setTimeout(() => setIsImageReady(true), IMAGE_WAIT_LIMIT);
 
     return () => clearTimeout(timer);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isImageReady) return;
+
+    const timer = setTimeout(() => onDoneRef.current(), RESULT_MODAL_DURATION);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, isImageReady]);
 
   return (
     <ModalParent isOpen={isOpen} onClose={onDone}>
@@ -52,6 +69,7 @@ export default function PotResultModal({
             imageUrl={item?.imageUrl}
             size={ITEM_SIZE}
             alt={item?.name ?? ""}
+            onLoad={() => setIsImageReady(true)}
           />
         </Frame>
         <Star src="/img/star.svg" width={54} height={57} alt="" />

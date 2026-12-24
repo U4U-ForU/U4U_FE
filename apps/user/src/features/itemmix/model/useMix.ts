@@ -23,7 +23,7 @@ export const useMix = () => {
 
   return useMutation({
     mutationFn: postMix,
-    onSuccess: () =>
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY }),
   });
 };

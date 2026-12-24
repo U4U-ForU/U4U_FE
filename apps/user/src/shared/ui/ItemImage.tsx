@@ -8,6 +8,7 @@ interface ItemImageProps {
   size: number;
   alt: string;
   className?: string;
+  onLoad?: () => void;
 }
 
 export default function ItemImage({
@@ -15,6 +16,7 @@ export default function ItemImage({
   size,
   alt,
   className,
+  onLoad,
 }: ItemImageProps) {
   const image = useItemImage(imageUrl);
 
@@ -25,6 +27,7 @@ export default function ItemImage({
       width={size}
       height={size}
       alt={alt}
+      onLoad={onLoad}
       onError={image.onError}
     />
   );

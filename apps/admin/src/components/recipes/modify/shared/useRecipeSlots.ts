@@ -7,6 +7,9 @@ export const SLOT_COUNT = 3;
 
 const RESULT_ONLY_MESSAGE = "완성 아이템은 조합 아이템만 가능합니다.";
 
+const toKey = (items: (SlotItem | null)[]) =>
+  items.map((item) => item?.itemId).join();
+
 export const isFilled = (
   itemIds: (string | undefined)[],
 ): itemIds is string[] => itemIds.every((itemId) => itemId !== undefined);
@@ -18,15 +21,28 @@ export function useRecipeSlots(
   initialIngredients: readonly SlotItem[] = [],
   slotCount: number = SLOT_COUNT,
 ) {
-  const [result, setResult] = useState<SlotItem | null>(initialResult);
-  const [slots, setSlots] = useState<(SlotItem | null)[]>(() =>
-    Array.from(
-      { length: slotCount },
-      (_, index) => initialIngredients[index] ?? null,
-    ),
+  const incomingSlots = Array.from(
+    { length: slotCount },
+    (_, index) => initialIngredients[index] ?? null,
   );
+  const incomingKey = toKey([initialResult, ...incomingSlots]);
+
+  const [result, setResult] = useState<SlotItem | null>(initialResult);
+  const [slots, setSlots] = useState<(SlotItem | null)[]>(incomingSlots);
+  const [baseKey, setBaseKey] = useState(incomingKey);
   const [pickedTarget, setPickedTarget] = useState<Target | null>(null);
   const [overTarget, setOverTarget] = useState<Target | null>(null);
+
+  const currentKey = toKey([result, ...slots]);
+
+  if (incomingKey !== baseKey) {
+    setBaseKey(incomingKey);
+
+    if (currentKey === baseKey) {
+      setResult(initialResult);
+      setSlots(incomingSlots);
+    }
+  }
 
   useEffect(() => {
     const clear = () => setOverTarget(null);
@@ -111,11 +127,7 @@ export function useRecipeSlots(
       .map((item) => item?.itemId)
       .filter((itemId): itemId is string => itemId !== undefined),
     canSubmit: result !== null && slots.every((item) => item !== null),
-    isChanged:
-      result?.itemId !== initialResult?.itemId ||
-      slots.some(
-        (item, index) => item?.itemId !== initialIngredients[index]?.itemId,
-      ),
+    isChanged: currentKey !== baseKey,
     resultHighlight: highlightOf("result"),
     slotHighlights: slots.map((_, index) => highlightOf(index)),
     pickTarget: setPickedTarget,

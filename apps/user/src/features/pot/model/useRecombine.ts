@@ -25,7 +25,9 @@ export const useRecombine = () => {
     mutationFn: postRecombine,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY }),
-    onError: (_error, { recipeId }) =>
-      queryClient.invalidateQueries({ queryKey: recipeQueryKey(recipeId) }),
+    onError: (_error, { recipeId }) => {
+      queryClient.invalidateQueries({ queryKey: recipeQueryKey(recipeId) });
+      queryClient.invalidateQueries({ queryKey: INVENTORY_QUERY_KEY });
+    },
   });
 };

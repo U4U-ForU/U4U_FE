@@ -86,12 +86,8 @@ function Recombine() {
 
     if (!materialIds) return items;
 
-    const openIds = new Set(
-      materialIds.filter((_, index) => slots[index] === null),
-    );
-
-    return items.filter((item) => openIds.has(String(item.id)));
-  }, [inventory.data, materialIds, slots]);
+    return items.filter((item) => materialIds.includes(String(item.id)));
+  }, [inventory.data, materialIds]);
 
   const materialKey = materialIds?.join();
   const [lastMaterialKey, setLastMaterialKey] = useState(materialKey);
@@ -225,6 +221,7 @@ function Recombine() {
         isOpen={isCompleteOpen}
         title="재조합 완료!"
         text="인벤토리를 확인해보세요"
+        autoClose={false}
         onDone={() => router.push("/pot/recipechoice")}
       />
     </Page>

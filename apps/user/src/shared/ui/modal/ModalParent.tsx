@@ -10,12 +10,14 @@ interface ModalParentProps {
   isOpen: boolean;
   children: ReactNode;
   onClose?: () => void;
+  closeOnBackdrop?: boolean;
 }
 
 export default function ModalParent({
   isOpen,
   children,
   onClose,
+  closeOnBackdrop = false,
 }: ModalParentProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -76,7 +78,15 @@ export default function ModalParent({
   if (!isOpen) return null;
 
   return (
-    <Backdrop>
+    <Backdrop
+      onClick={
+        closeOnBackdrop
+          ? (event) => {
+              if (event.target === event.currentTarget) onCloseRef.current?.();
+            }
+          : undefined
+      }
+    >
       <Content ref={contentRef} role="dialog" aria-modal="true" tabIndex={-1}>
         {children}
       </Content>

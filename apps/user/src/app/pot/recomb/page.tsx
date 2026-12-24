@@ -3,16 +3,36 @@
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
-import Image from "next/image";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import ItemSlots from "@/src/features/pot/ui/ItemSlots";
-import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
+import ItemImage from "@/src/shared/ui/ItemImage";
+import {
+  SLOT_COUNT,
+  useItemSlots,
+} from "@/src/features/pot/model/useItemSlots";
 import PageFrame from "@/src/shared/ui/PageFrame";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import ResultModal from "@/src/shared/ui/modal/ResultModal";
-import { MOCK_RECIPES } from "@/src/features/pot/model/mockRecipes";
+import {
+  getRecipeErrorMessage,
+  useRecipe,
+} from "@/src/features/pot/model/useRecipe";
+import {
+  getRecombineErrorMessage,
+  useRecombine,
+} from "@/src/features/pot/model/useRecombine";
+import ListError from "@/src/shared/ui/ListError";
+import type { InventoryItem } from "@/src/entities/item/model/types";
+
+const MISSING_RECIPE_MESSAGE = "조합법 정보를 찾을 수 없습니다.";
+const CHANGED_RECIPE_MESSAGE = "조합법이 바뀌었어요. 재료를 다시 넣어주세요.";
 
 export default function Itemmix() {
   return (
@@ -25,22 +45,94 @@ export default function Itemmix() {
 function Recombine() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const recipe =
-    MOCK_RECIPES.find(({ id }) => id === Number(searchParams.get("recipe"))) ??
-    MOCK_RECIPES[0];
+  const recipeId = searchParams.get("recipe");
+  const recipe = useRecipe(recipeId);
+  const isMissingRecipe = recipeId === null;
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isCompleteOpen, setIsCompleteOpen] = useState(false);
+  const [isRecipeChanged, setIsRecipeChanged] = useState(false);
+  const inventory = useInventory();
+  const recombine = useRecombine();
+
+  const errorMessage = isMissingRecipe
+    ? MISSING_RECIPE_MESSAGE
+    : recipe.error
+      ? getRecipeErrorMessage(recipe.error)
+      : isRecipeChanged
+        ? CHANGED_RECIPE_MESSAGE
+        : "";
+
+  const materials = recipe.data?.materials;
+
+  const materialIds = useMemo(
+    () => materials?.map((material) => material.itemId),
+    [materials],
+  );
 
   const {
     slots,
     selectedItems,
-    isFull: canRecombine,
+    isFull,
     isPickerOpen,
     openPicker,
     closePicker,
     fillSlot,
     clearSlot,
-  } = useItemSlots();
+    clearAllSlots,
+  } = useItemSlots(SLOT_COUNT, materialIds);
+
+  const pickerItems = useMemo(() => {
+    const items = inventory.data ? toPickerItems(inventory.data) : [];
+
+    if (!materialIds) return items;
+
+    const openIds = new Set(
+      materialIds.filter((_, index) => slots[index] === null),
+    );
+
+    return items.filter((item) => openIds.has(String(item.id)));
+  }, [inventory.data, materialIds, slots]);
+
+  const materialKey = materialIds?.join();
+  const [lastMaterialKey, setLastMaterialKey] = useState(materialKey);
+
+  if (materialKey !== undefined && materialKey !== lastMaterialKey) {
+    setLastMaterialKey(materialKey);
+
+    if (selectedItems.length > 0) {
+      clearAllSlots();
+      setIsConfirmOpen(false);
+      setIsRecipeChanged(true);
+    }
+  }
+
+  const putItem = (item: InventoryItem) => {
+    recombine.reset();
+    setIsRecipeChanged(false);
+    fillSlot(item);
+  };
+
+  const closeConfirm = () => {
+    recombine.reset();
+    setIsConfirmOpen(false);
+  };
+
+  const confirmRecombine = () => {
+    if (recipeId === null) return;
+
+    recombine.mutate(
+      { recipeId },
+      {
+        onSuccess: () => {
+          setIsConfirmOpen(false);
+          clearAllSlots();
+          setIsCompleteOpen(true);
+        },
+      },
+    );
+  };
+
+  const canRecombine = isFull && recipe.data !== undefined;
 
   return (
     <Page>
@@ -49,17 +141,30 @@ function Recombine() {
         onBackPress={() => router.push("/pot/recipechoice")}
       />
 
-      <ItemSlots slots={slots} onSlotClick={openPicker} onRemove={clearSlot} />
+      <ItemSlots
+        slots={slots}
+        hints={materials}
+        onSlotClick={openPicker}
+        onRemove={clearSlot}
+      />
 
       <Result>
-        <Image
-          src={"/tempImg/tempItemImg.png"}
-          width={285}
-          height={285}
-          alt={recipe.resultName}
+        <ItemImage
+          imageUrl={recipe.data?.result.imageUrl}
+          size={285}
+          alt={recipe.data?.result.name ?? ""}
         />
-        <ItemName>{recipe.resultName}</ItemName>
+        <ItemName>{recipe.data?.result.name ?? ""}</ItemName>
       </Result>
+
+      {errorMessage && (
+        <ListError
+          message={errorMessage}
+          isRetrying={recipe.isFetching}
+          onRetry={recipe.error ? () => recipe.refetch() : undefined}
+          inline
+        />
+      )}
 
       <ButtonWrapper>
         <RecombineButton
@@ -86,8 +191,19 @@ function Recombine() {
       <ItemPickerSheet
         isOpen={isPickerOpen}
         onClose={closePicker}
-        onSelect={fillSlot}
+        onSelect={putItem}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
 
       <ConfirmModal
@@ -97,11 +213,12 @@ function Recombine() {
         text="재조합 시 넣은 재료는 사라지며,"
         text2="조합된 아이템이 인벤토리에 지급됩니다."
         confirmText="재조합"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
-          setIsConfirmOpen(false);
-          setIsCompleteOpen(true);
-        }}
+        confirmDisabled={recombine.isPending}
+        errorMessage={
+          recombine.error ? getRecombineErrorMessage(recombine.error) : ""
+        }
+        onCancel={closeConfirm}
+        onConfirm={confirmRecombine}
       />
 
       <ResultModal

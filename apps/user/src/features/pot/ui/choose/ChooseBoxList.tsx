@@ -1,11 +1,11 @@
 import ChooseBox from "./ChooseBox";
 import styled from "@emotion/styled";
-import type { Recipe } from "@/src/features/pot/model/mockRecipes";
+import type { Recipe } from "@/src/features/pot/model/types";
 
 interface ChooseBoxListProps {
   recipes: Recipe[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 }
 
 export default function ChooseBoxList({
@@ -18,8 +18,8 @@ export default function ChooseBoxList({
       {recipes.map((recipe) => (
         <ChooseBox
           key={recipe.id}
-          resultName={recipe.resultName}
-          materialNames={recipe.materialNames}
+          result={recipe.result}
+          materials={recipe.materials}
           selected={selectedId === recipe.id}
           onClick={() => onSelect(recipe.id)}
         />

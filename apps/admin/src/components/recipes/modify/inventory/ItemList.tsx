@@ -6,20 +6,28 @@ import useGetItems, {
   getItemsErrorMessage,
 } from "@/src/hooks/item/useGetItems";
 import type { SlotItem } from "../shared/dragType";
+import type { ItemStatus } from "@/src/api/Item/type";
 
 interface ItemListProps {
   input: string;
+  usedItemIds: string[];
+  status?: ItemStatus;
   onSelect: (item: SlotItem) => void;
 }
 
-export default function ItemList({ input, onSelect }: ItemListProps) {
+export default function ItemList({
+  input,
+  usedItemIds,
+  status,
+  onSelect,
+}: ItemListProps) {
   const {
     data: items,
     isPending,
     isFetching,
     error,
     refetch,
-  } = useGetItems({ status: "COMBINATION" });
+  } = useGetItems({ status });
   const keyword = input.trim();
 
   if (isPending) return <Message>불러오는 중이에요</Message>;
@@ -39,12 +47,21 @@ export default function ItemList({ input, onSelect }: ItemListProps) {
     );
   }
 
-  const filtered = items.filter((item) => item.name.includes(keyword));
+  const filtered = items.filter(
+    (item) =>
+      !usedItemIds.includes(item.itemId) && item.name.includes(keyword),
+  );
 
   if (filtered.length === 0) {
     return (
       <Message>
-        {keyword ? "검색 결과가 없어요" : "조합 승인된 아이템이 없어요"}
+        {keyword
+          ? "검색 결과가 없어요"
+          : items.length === 0
+            ? status === "COMBINATION"
+              ? "조합 승인된 아이템이 없어요"
+              : "아이템이 없어요"
+            : "모두 배치했어요"}
       </Message>
     );
   }

@@ -1,20 +1,16 @@
 import styled from "@emotion/styled";
-import Image from "next/image";
+import ItemImage from "@/src/shared/ui/ItemImage";
+import type { RecipeItem } from "@/src/features/pot/model/types";
 
 interface ItemProps {
-  name: string;
+  item: RecipeItem;
 }
 
-export default function Item({ name }: ItemProps) {
+export default function Item({ item }: ItemProps) {
   return (
     <Wrapper>
-      <Image
-        src={"/tempImg/tempItemImg.png"}
-        width={68}
-        height={68}
-        alt={name}
-      ></Image>
-      <Text>{name}</Text>
+      <ItemImage imageUrl={item.imageUrl} size={68} alt={item.name} />
+      <Text>{item.name}</Text>
     </Wrapper>
   );
 }

@@ -5,12 +5,19 @@ import ItemList from "./ItemList";
 import SearchBar from "@/src/components/shared/SearchBar";
 import { useState } from "react";
 import type { SlotItem } from "../shared/dragType";
+import type { ItemStatus } from "@/src/api/Item/type";
 
 interface InventoryProps {
+  usedItemIds: string[];
+  status?: ItemStatus;
   onSelect: (item: SlotItem) => void;
 }
 
-export default function Inventory({ onSelect }: InventoryProps) {
+export default function Inventory({
+  usedItemIds,
+  status,
+  onSelect,
+}: InventoryProps) {
   const [input, setInput] = useState("");
 
   return (
@@ -18,7 +25,12 @@ export default function Inventory({ onSelect }: InventoryProps) {
       <SearchBarWrapper>
         <SearchBar input={input} onChange={setInput} width={404} />
       </SearchBarWrapper>
-      <ItemList input={input} onSelect={onSelect} />
+      <ItemList
+        input={input}
+        usedItemIds={usedItemIds}
+        status={status}
+        onSelect={onSelect}
+      />
     </Wrapper>
   );
 }

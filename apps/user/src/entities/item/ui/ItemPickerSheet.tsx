@@ -3,7 +3,6 @@
 import styled from "@emotion/styled";
 import BottomSheet from "@/src/shared/ui/BottomSheet";
 import Item from "@/src/entities/item/ui/Item";
-import { MOCK_ITEMS } from "@/src/entities/item/model/mockItems";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -14,7 +13,7 @@ interface ItemPickerSheetProps {
   onSelect: (item: InventoryItem) => void;
   selectedItems: InventoryItem[];
   onExpandedChange?: (isExpanded: boolean) => void;
-  items?: InventoryItem[];
+  items: InventoryItem[];
   errorView?: ReactNode;
 }
 
@@ -24,7 +23,7 @@ export default function ItemPickerSheet({
   onSelect,
   selectedItems,
   onExpandedChange,
-  items = MOCK_ITEMS,
+  items,
   errorView,
 }: ItemPickerSheetProps) {
   const pickedCountById = selectedItems.reduce<Record<string, number>>(

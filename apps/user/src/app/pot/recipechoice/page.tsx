@@ -4,32 +4,58 @@ import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import { Button } from "@u4u/ui";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
 import ChooseBoxList from "@/src/features/pot/ui/choose/ChooseBoxList";
 import ChooseModal from "@/src/features/pot/ui/choose/ChooseModal";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageFrame from "@/src/shared/ui/PageFrame";
-import { MOCK_RECIPES } from "@/src/features/pot/model/mockRecipes";
+import {
+  getRecipesErrorMessage,
+  useRecipes,
+} from "@/src/features/pot/model/useRecipes";
+import ListError from "@/src/shared/ui/ListError";
 
 export default function Itemmix() {
   const router = useRouter();
   const { selectedItems, isPickerOpen, closePicker, fillSlot } = useItemSlots();
-  const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const recipes = useRecipes();
+  const inventory = useInventory();
+
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
 
   const selectedRecipe =
-    MOCK_RECIPES.find(({ id }) => id === selectedRecipeId) ?? null;
+    recipes.data?.find(({ id }) => id === selectedRecipeId) ?? null;
 
   return (
     <Page>
       <Header title="조합법 선택" onBackPress={() => router.push("/pot")} />
 
       <Content>
+        {recipes.error && (
+          <ListError
+            message={getRecipesErrorMessage(recipes.error)}
+            isRetrying={recipes.isFetching}
+            onRetry={() => recipes.refetch()}
+            inline
+          />
+        )}
         <ChooseBoxList
-          recipes={MOCK_RECIPES}
+          recipes={recipes.data ?? []}
           selectedId={selectedRecipeId}
-          onSelect={setSelectedRecipeId}
+          onSelect={(id) =>
+            setSelectedRecipeId((prev) => (prev === id ? null : id))
+          }
         />
       </Content>
 
@@ -48,8 +74,8 @@ export default function Itemmix() {
 
       <ChooseModal
         isOpen={isModalOpen}
-        resultName={selectedRecipe?.resultName ?? ""}
-        materialNames={selectedRecipe?.materialNames ?? []}
+        result={selectedRecipe?.result}
+        materials={selectedRecipe?.materials ?? []}
         onClose={() => setIsModalOpen(false)}
         onConfirm={() =>
           router.push(`/pot/recomb?recipe=${selectedRecipeId ?? ""}`)
@@ -61,6 +87,17 @@ export default function Itemmix() {
         onClose={closePicker}
         onSelect={fillSlot}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
     </Page>
   );

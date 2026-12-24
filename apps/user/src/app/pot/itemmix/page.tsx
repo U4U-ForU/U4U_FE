@@ -1,15 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Global, css } from "@emotion/react";
 import styled from "@emotion/styled";
 import Header from "@/src/shared/ui/Header";
 import ItemInputList from "@/src/features/itemmix/ui/itemInputList";
 import { Button } from "@u4u/ui";
 import ItemPickerSheet from "@/src/entities/item/ui/ItemPickerSheet";
+import ListError from "@/src/shared/ui/ListError";
+import { toPickerItems } from "@/src/features/inventory/model/pickerItems";
+import {
+  getInventoryErrorMessage,
+  useInventory,
+} from "@/src/features/inventory/model/useInventory";
 import { useItemSlots } from "@/src/features/pot/model/useItemSlots";
+import {
+  getMixErrorMessage,
+  useMix,
+} from "@/src/features/itemmix/model/useMix";
 import MixModal from "@/src/features/itemmix/ui/modal/MixModal";
-import ItemMixSuccess from "@/src/features/itemmix/ui/modal/itemMixSuccess";
+import PotResultModal from "@/src/features/pot/ui/modal/PotResultModal";
 import Page from "@/src/shared/ui/PageFrame";
 import ConfirmModal from "@/src/shared/ui/modal/Modal";
 import { useRouter } from "next/navigation";
@@ -28,9 +38,34 @@ export default function Itemmix() {
     clearSlot,
     clearAllSlots,
   } = useItemSlots(4);
+
+  const inventory = useInventory();
+  const mix = useMix();
+
+  const pickerItems = useMemo(
+    () => (inventory.data ? toPickerItems(inventory.data) : []),
+    [inventory.data],
+  );
   const [mixStep, setMixStep] = useState<"idle" | "mixing" | "success">("idle");
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const resetMixStep = () => setMixStep("idle");
+
+  const closeConfirm = () => {
+    mix.reset();
+    setIsConfirmOpen(false);
+  };
+
+  const confirmMix = () => {
+    mix.mutate(
+      { materialItemIds: selectedItems.map((item) => String(item.id)) },
+      {
+        onSuccess: () => {
+          setIsConfirmOpen(false);
+          setMixStep("mixing");
+        },
+      },
+    );
+  };
 
   return (
     <Page>
@@ -56,6 +91,17 @@ export default function Itemmix() {
         onClose={closePicker}
         onSelect={fillSlot}
         selectedItems={selectedItems}
+        items={pickerItems}
+        errorView={
+          inventory.error && (
+            <ListError
+              message={getInventoryErrorMessage(inventory.error)}
+              isRetrying={inventory.isFetching}
+              onRetry={() => inventory.refetch()}
+              inline
+            />
+          )
+        }
       />
       <ConfirmModal
         isOpen={isConfirmOpen}
@@ -64,11 +110,10 @@ export default function Itemmix() {
         text="섞기 시작하면 넣은 아이템은"
         text2="되돌릴 수 없습니다."
         confirmText="섞기"
-        onCancel={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
-          setIsConfirmOpen(false);
-          setMixStep("mixing");
-        }}
+        confirmDisabled={mix.isPending}
+        errorMessage={mix.error ? getMixErrorMessage(mix.error) : ""}
+        onCancel={closeConfirm}
+        onConfirm={confirmMix}
       />
 
       <MixModal
@@ -78,7 +123,13 @@ export default function Itemmix() {
           setMixStep("success");
         }}
       />
-      <ItemMixSuccess isOpen={mixStep === "success"} onClose={resetMixStep} />
+      <PotResultModal
+        isOpen={mixStep === "success"}
+        title="아이템 생성 완료!"
+        text={"인벤토리를\n확인해보세요"}
+        item={mix.data?.resultItem}
+        onDone={resetMixStep}
+      />
     </Page>
   );
 }

@@ -6,19 +6,21 @@ import Image from "next/image";
 import ItemList from "./modalitem/ItemList";
 import { Button } from "@u4u/ui";
 import CloseButton from "@/src/shared/ui/CloseButton";
+import ItemImage from "@/src/shared/ui/ItemImage";
+import type { RecipeItem } from "@/src/features/pot/model/types";
 
 interface ChooseModalProps {
   isOpen: boolean;
-  resultName: string;
-  materialNames: string[];
+  result?: RecipeItem;
+  materials: RecipeItem[];
   onClose: () => void;
   onConfirm: () => void;
 }
 
 export default function ChooseModal({
   isOpen,
-  resultName,
-  materialNames,
+  result,
+  materials,
   onClose,
   onConfirm,
 }: ChooseModalProps) {
@@ -29,7 +31,7 @@ export default function ChooseModal({
           <ModalCloseButton onClick={onClose} />
         </Top>
 
-        <ItemList names={materialNames} />
+        <ItemList items={materials} />
 
         <DownArrow
           src={"/icon/location.svg"}
@@ -48,12 +50,11 @@ export default function ChooseModal({
               alt=""
               aria-hidden="true"
             />
-            <Image
-              src={"/tempImg/tempItemImg.png"}
-              width={172}
-              height={172}
-              alt={resultName}
-            ></Image>
+            <ItemImage
+              imageUrl={result?.imageUrl}
+              size={172}
+              alt={result?.name ?? ""}
+            />
             <RightEffect
               src={"/icon/result.svg"}
               width={14}
@@ -62,7 +63,7 @@ export default function ChooseModal({
               aria-hidden="true"
             />
           </ResultImageRow>
-          <Text>{resultName}</Text>
+          <Text>{result?.name ?? ""}</Text>
         </ResultItem>
 
         <FullWidthButton

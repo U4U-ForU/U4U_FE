@@ -16,7 +16,10 @@ import ItemDescription from "./modalItem/ItemDescription";
 import CheckModal from "./CheckModal";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Recipe } from "../../recipes/mock_recipes";
+import type { Recipe } from "../../recipes/recipe";
+import useDeleteRecipe, {
+  getDeleteRecipeErrorMessage,
+} from "@/src/hooks/recipe/useDeleteRecipe";
 
 // TODO: 조합법 API 연동 후 실제 제출 시각·작성자로 교체
 const RECIPE_PLACEHOLDER = { date: "2026.11.11", userName: "maremare" };
@@ -29,6 +32,7 @@ interface RecombModalProps {
   detail?: SubmitItemDetailApiResponse;
   detailMessage?: string;
   onClose: () => void;
+  onDeleted?: () => void;
 }
 
 export default function RecombModal({
@@ -39,10 +43,29 @@ export default function RecombModal({
   detail,
   detailMessage,
   onClose,
+  onDeleted,
 }: RecombModalProps) {
   const titleId = useId();
   const router = useRouter();
   const [isDeleteCheckOpen, setIsDeleteCheckOpen] = useState(false);
+  const deleteRecipe = useDeleteRecipe();
+
+  const closeDeleteCheck = () => {
+    deleteRecipe.reset();
+    setIsDeleteCheckOpen(false);
+  };
+
+  const confirmDelete = () => {
+    if (!recipe) return;
+
+    deleteRecipe.mutate(recipe.id, {
+      onSuccess: () => {
+        setIsDeleteCheckOpen(false);
+        (onDeleted ?? onClose)();
+      },
+    });
+  };
+
   const combinedAt = formatDate(detail?.combinedAt ?? detail?.approvedAt);
   const reviewedText = combinedAt
     ? `아이템 제출 심사완료 ${combinedAt}`
@@ -56,17 +79,21 @@ export default function RecombModal({
       labelledBy={titleId}
       subText={status && reviewedText}
       status={status}
-      imageUrl={detail?.imageUrl ?? item?.imageUrl}
+      imageUrl={detail?.imageUrl ?? item?.imageUrl ?? recipe?.result.imageUrl}
       overlay={
         isDeleteCheckOpen && (
           <CheckModal
             type="삭제"
             target="조합법"
-            onCancel={() => setIsDeleteCheckOpen(false)}
-            onConfirm={() => {
-              setIsDeleteCheckOpen(false);
-              onClose();
-            }}
+            subText=""
+            isPending={deleteRecipe.isPending}
+            errorMessage={
+              deleteRecipe.error
+                ? getDeleteRecipeErrorMessage(deleteRecipe.error)
+                : ""
+            }
+            onCancel={closeDeleteCheck}
+            onConfirm={confirmDelete}
           />
         )
       }
@@ -83,7 +110,11 @@ export default function RecombModal({
         {recipe && (
           <ImageWrapper>
             {recipe.ingredients.map((ingredient, idx) => (
-              <RecombItem key={idx} text={ingredient} />
+              <RecombItem
+                key={idx}
+                text={ingredient.name}
+                imageUrl={ingredient.imageUrl}
+              />
             ))}
           </ImageWrapper>
         )}

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { Status } from "../Item/ItemType";
-import type { Recipe } from "../../recipes/mock_recipes";
+import type { Recipe } from "../../recipes/recipe";
 import type {
   SubmitItem,
   SubmitItemDetailApiResponse,

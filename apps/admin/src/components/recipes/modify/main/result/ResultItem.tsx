@@ -8,6 +8,8 @@ import useGetItemDetail, {
 
 interface ResultItemProps {
   result: SlotItem | null;
+  emptyName?: string;
+  emptyDescription?: string;
   highlight: SlotHighlight;
   onPick: () => void;
   onRemove: () => void;
@@ -15,13 +17,19 @@ interface ResultItemProps {
   onOverChange: (isOver: boolean) => void;
 }
 
-export default function ResultItem({ result, ...slot }: ResultItemProps) {
+export default function ResultItem({
+  result,
+  emptyName,
+  emptyDescription,
+  ...slot
+}: ResultItemProps) {
   const missingItemId =
     result?.description === undefined ? (result?.itemId ?? null) : null;
   const { data: detail, error } = useGetItemDetail(missingItemId);
 
   const getDescription = () => {
-    if (result?.description !== undefined) return result.description;
+    if (result === null) return emptyDescription ?? "";
+    if (result.description !== undefined) return result.description;
     if (error && !detail) return getItemDetailErrorMessage(error);
 
     return detail?.description ?? "";
@@ -38,7 +46,7 @@ export default function ResultItem({ result, ...slot }: ResultItemProps) {
         imageAlt="결과 아이템"
       />
       <ItemInfo>
-        <ItemName>{result?.name}</ItemName>
+        <ItemName>{result?.name ?? emptyName}</ItemName>
         <ItemDesc>{getDescription()}</ItemDesc>
       </ItemInfo>
     </Wrapper>

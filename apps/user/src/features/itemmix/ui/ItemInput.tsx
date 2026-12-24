@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import PlusIcon from "@/src/shared/ui/PlusIcon";
+import ItemImage from "@/src/shared/ui/ItemImage";
 import type { InventoryItem } from "@/src/entities/item/model/types";
 import {
   IDLE_BACKGROUND,
@@ -35,12 +36,7 @@ export default function ItemInput({
         $target={isTarget}
       >
         {item ? (
-          <Image
-            src={"/tempImg/tempItemImg.png"}
-            width={160}
-            height={160}
-            alt={item.name}
-          />
+          <ItemImage imageUrl={item.imageUrl} size={160} alt={item.name} />
         ) : (
           <PlusIcon size={24} />
         )}

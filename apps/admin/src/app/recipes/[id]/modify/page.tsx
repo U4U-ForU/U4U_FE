@@ -8,21 +8,68 @@ import Inventory from "@/src/components/recipes/modify/inventory/Inventory";
 import InfoLine from "@/src/components/recipes/modify/main/InfoLine";
 import Inputs from "@/src/components/recipes/modify/main/input/Inputs";
 import Buttons from "@/src/components/recipes/modify/main/Buttons";
-import { findRecipe } from "@/src/components/recipes/mock_recipes";
-import { useRecipeSlots } from "@/src/components/recipes/modify/shared/useRecipeSlots";
+import type { Recipe } from "@/src/components/recipes/recipe";
+import useGetRecipe, {
+  getRecipeErrorMessage,
+  isRecipeGoneError,
+} from "@/src/hooks/recipe/useGetRecipe";
+import {
+  isFilled,
+  useRecipeSlots,
+} from "@/src/components/recipes/modify/shared/useRecipeSlots";
+import useUpdateRecipe, {
+  getUpdateRecipeErrorMessage,
+} from "@/src/hooks/recipe/useUpdateRecipe";
+import CheckModal from "@/src/components/submit/modal/CheckModal";
+import { toast } from "sonner";
+import { useState } from "react";
 
 export default function Page() {
-  const router = useRouter();
   const { id } = useParams<{ id: string }>();
-  const recipe = findRecipe(Number(id));
-  if (!recipe) redirect("/recipes");
+  const {
+    data: recipe,
+    isPending,
+    isFetching,
+    error,
+    refetch,
+  } = useGetRecipe(id);
+
+  if (isPending) return <Message>불러오는 중이에요</Message>;
+
+  if (isRecipeGoneError(error)) redirect("/recipes");
+
+  if (!recipe) {
+    return (
+      <Message role="alert">
+        {getRecipeErrorMessage(error)}
+        <RetryButton
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+        >
+          {isFetching ? "다시 불러오는 중" : "다시 시도"}
+        </RetryButton>
+      </Message>
+    );
+  }
+
+  return <RecipeEditor recipe={recipe} />;
+}
+
+function RecipeEditor({ recipe }: { recipe: Recipe }) {
+  const router = useRouter();
+  const updateRecipe = useUpdateRecipe();
+  const [isCheckOpen, setIsCheckOpen] = useState(false);
 
   const {
     result,
     slots,
+    usedItemIds,
+    isChanged,
     resultHighlight,
     slotHighlights,
     canSubmit,
+    target,
     pickTarget,
     setOver,
     addItem,
@@ -30,10 +77,30 @@ export default function Page() {
     removeResult,
     setItemAt,
     removeItem,
-  } = useRecipeSlots(
-    recipe.result,
-    recipe.ingredients.map((name) => ({ name })),
-  );
+  } = useRecipeSlots(recipe.result, recipe.ingredients);
+
+  const submit = () => {
+    const resultItemId = result?.itemId;
+    const materialItemIds = slots.map((item) => item?.itemId);
+
+    if (resultItemId === undefined || !isFilled(materialItemIds)) return;
+
+    updateRecipe.mutate(
+      { recipeId: recipe.id, resultItemId, materialItemIds },
+      {
+        onSuccess: () => {
+          setIsCheckOpen(false);
+          toast.success("수정됐습니다!");
+          router.push("/recipes");
+        },
+      },
+    );
+  };
+
+  const closeCheck = () => {
+    updateRecipe.reset();
+    setIsCheckOpen(false);
+  };
 
   return (
     <>
@@ -59,18 +126,64 @@ export default function Page() {
           />
           <Bottom>
             <Buttons
-              canSubmit={canSubmit}
+              canSubmit={canSubmit && isChanged}
               onCancel={() => router.push("/recipes")}
-              onConfirm={() => router.push("/recipes")}
+              onConfirm={() => setIsCheckOpen(true)}
             />
             <Info>오른쪽에서 재료를 선택하거나 드래그하여 배치</Info>
           </Bottom>
         </Main>
-        <Inventory onSelect={addItem} />
+        <Inventory
+          usedItemIds={usedItemIds}
+          status={target === "result" ? "COMBINATION" : undefined}
+          onSelect={addItem}
+        />
       </Wrapper>
+
+      {isCheckOpen && (
+        <CheckModal
+          type="수정"
+          target="조합법"
+          subText=""
+          isPending={updateRecipe.isPending}
+          errorMessage={
+            updateRecipe.error
+              ? getUpdateRecipeErrorMessage(updateRecipe.error)
+              : ""
+          }
+          onCancel={closeCheck}
+          onConfirm={submit}
+        />
+      )}
     </>
   );
 }
+
+const Message = styled.div`
+  display: flex;
+  padding: 80px 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--gray-600, #8e8889);
+  font-size: var(--typo-body-medium, 16px);
+  font-weight: 600;
+`;
+
+const RetryButton = styled.button`
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    text-decoration: none;
+  }
+`;
 
 const Bottom = styled.div`
   display: flex;

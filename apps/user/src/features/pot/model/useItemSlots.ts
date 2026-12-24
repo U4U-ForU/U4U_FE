@@ -5,14 +5,17 @@ import type { InventoryItem } from "@/src/entities/item/model/types";
 
 type Slots = (InventoryItem | null)[];
 
-const DEFAULT_SLOT_COUNT = 3;
+export const SLOT_COUNT = 3;
 
 const getFillOrder = (start: number, slotCount: number) => [
   start,
   ...Array.from({ length: slotCount }, (_, i) => i).filter((i) => i !== start),
 ];
 
-export function useItemSlots(slotCount = DEFAULT_SLOT_COUNT) {
+export function useItemSlots(
+  slotCount = SLOT_COUNT,
+  slotItemIds?: (string | undefined)[],
+) {
   const [slots, setSlots] = useState<Slots>(() => Array(slotCount).fill(null));
   const [fillOrder, setFillOrder] = useState<number[] | null>(null);
 
@@ -27,7 +30,11 @@ export function useItemSlots(slotCount = DEFAULT_SLOT_COUNT) {
   const fillSlot = (item: InventoryItem) => {
     if (!fillOrder) return;
 
-    const target = fillOrder.find((i) => slots[i] === null);
+    const order = slotItemIds
+      ? fillOrder.filter((i) => slotItemIds[i] === String(item.id))
+      : fillOrder;
+
+    const target = order.find((i) => slots[i] === null);
 
     if (target === undefined) return;
 

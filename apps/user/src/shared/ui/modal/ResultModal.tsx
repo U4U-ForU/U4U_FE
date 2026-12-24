@@ -110,3 +110,4 @@ const Text = styled.div`
 const Character = styled(Image)`
   margin-top: auto;
 `;
+

@@ -8,13 +8,13 @@ import type { SlotItem } from "../shared/dragType";
 import type { ItemStatus } from "@/src/api/Item/type";
 
 interface InventoryProps {
-  usedItemIds: string[];
+  excludedItemIds: string[];
   status?: ItemStatus;
   onSelect: (item: SlotItem) => void;
 }
 
 export default function Inventory({
-  usedItemIds,
+  excludedItemIds,
   status,
   onSelect,
 }: InventoryProps) {
@@ -27,7 +27,7 @@ export default function Inventory({
       </SearchBarWrapper>
       <ItemList
         input={input}
-        usedItemIds={usedItemIds}
+        excludedItemIds={excludedItemIds}
         status={status}
         onSelect={onSelect}
       />
